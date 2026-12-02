@@ -440,6 +440,9 @@ kbd { font-family: var(--f-body); font-weight: 700; font-size: 12px; color: var(
 .reticle i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #ffe14d; }
 .reticle.on i { border-color: var(--p2); transform: scale(0.78); }
 .reticle.on i::after { background: var(--p2); }
+/* controller lock-on (L1): corner brackets close in round the reticle */
+.reticle::before { content: ''; position: absolute; inset: -9px; border: 2px solid transparent; border-radius: 4px; opacity: 0; transform: scale(1.4); transition: transform 0.15s, opacity 0.15s; }
+.reticle.lock::before { opacity: 1; transform: scale(1); border-color: var(--p2); -webkit-mask: linear-gradient(#000 0 0) top left / 9px 9px no-repeat, linear-gradient(#000 0 0) top right / 9px 9px no-repeat, linear-gradient(#000 0 0) bottom left / 9px 9px no-repeat, linear-gradient(#000 0 0) bottom right / 9px 9px no-repeat; mask: linear-gradient(#000 0 0) top left / 9px 9px no-repeat, linear-gradient(#000 0 0) top right / 9px 9px no-repeat, linear-gradient(#000 0 0) bottom left / 9px 9px no-repeat, linear-gradient(#000 0 0) bottom right / 9px 9px no-repeat; }
 #battleCanvas.has-reticle { cursor: none; }
 /* camera switch chip (arena view / shoulder view) */
 .aim-chip { position: absolute; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 4; background: #0b0f18cc; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; color: var(--cream); font-size: 12px; font-weight: 700; }
@@ -664,12 +667,14 @@ kbd { font-family: var(--f-body); font-weight: 700; font-size: 12px; color: var(
     <p class="key-note">Plug in or pair a DualSense (or any standard controller) and press a button; the game switches to it, and back to keyboard and mouse as soon as you use them.</p>
     <div class="key-list">
       <div class="key-row"><span>Move</span><b class="key-btn">L stick</b></div><div class="key-row"><span>Aim</span><b class="key-btn">R stick</b></div>
-      <div class="key-row"><span>Right arm</span><b class="key-btn">R2</b></div><div class="key-row"><span>Left arm</span><b class="key-btn">L2</b></div>
-      <div class="key-row"><span>Double shot</span><b class="key-btn">L2 + R2</b></div><div class="key-row"><span>Block (hold)</span><b class="key-btn">R1</b></div>
-      <div class="key-row"><span>Jump</span><b class="key-btn">✕</b></div><div class="key-row"><span>Dodge</span><b class="key-btn">○</b></div>
-      <div class="key-row"><span>Kick</span><b class="key-btn">□</b></div><div class="key-row"><span>Ability</span><b class="key-btn">L1</b></div>
-      <div class="key-row"><span>Weapon 1</span><b class="key-btn">△</b></div><div class="key-row"><span>Weapons 2 / 3</span><b class="key-btn">D-pad ↑ ↓</b></div>
-      <div class="key-row"><span>Switch camera</span><b class="key-btn">R3</b></div><div class="key-row"><span>Pause</span><b class="key-btn">Options</b></div>
+      <div class="key-row"><span>Left arm</span><b class="key-btn">L2</b></div><div class="key-row"><span>Right arm</span><b class="key-btn">R2</b></div>
+      <div class="key-row"><span>Quick double attack</span><b class="key-btn">Tap L2 + R2</b></div><div class="key-row"><span>Charged double attack</span><b class="key-btn">Hold L2 + R2</b></div>
+      <div class="key-row"><span>Block (hold)</span><b class="key-btn">□</b></div><div class="key-row"><span>Chest &amp; shoulder weapons</span><b class="key-btn">R1</b></div>
+      <div class="key-row"><span>Head weapons</span><b class="key-btn">△</b></div><div class="key-row"><span>Jump</span><b class="key-btn">✕</b></div>
+      <div class="key-row"><span>Double jump (or jetpack)</span><b class="key-btn">✕ in the air</b></div><div class="key-row"><span>Dash</span><b class="key-btn">○</b></div>
+      <div class="key-row"><span>Lock on (within 10 m)</span><b class="key-btn">L1</b></div><div class="key-row"><span>Switch camera</span><b class="key-btn">L3</b></div>
+      <div class="key-row"><span>Ability</span><b class="key-btn">R3 / D-pad ↑</b></div><div class="key-row"><span>Kick</span><b class="key-btn">D-pad ↓</b></div>
+      <div class="key-row"><span>Pause</span><b class="key-btn">Options</b></div>
     </div>
   </div>
 </section>
@@ -3515,8 +3520,8 @@ $('keyReset').onclick = () => { Keys.reset(); keyListen = null; renderKeys(); if
 function renderHint() {
   let pad = false; try { pad = Input.usingPad; } catch (e) {}   // Input isn't set up yet on the first call
   if (pad) {
-    $('hint').innerHTML = '<span><kbd>L stick</kbd> move</span><span><kbd>R stick</kbd> aim</span><span><kbd>R2</kbd><kbd>L2</kbd> arms (both: double)</span><span><kbd>✕</kbd> jump</span><span><kbd>○</kbd> dodge</span><span><kbd>R1</kbd> block</span><span><kbd>□</kbd> kick</span><span><kbd>L1</kbd> ability</span><span><kbd>△</kbd><kbd>D-pad</kbd> weapons</span><span><kbd>R3</kbd> camera</span><span><kbd>Options</kbd> pause</span>';
-    try { if (Battle.renderer) $('aimChip').innerHTML = (Battle.aimMode ? 'Shoulder view' : 'Arena view') + '<kbd>R3</kbd>'; } catch (e) {}
+    $('hint').innerHTML = '<span><kbd>L stick</kbd> move</span><span><kbd>R stick</kbd> aim</span><span><kbd>L2</kbd><kbd>R2</kbd> arms (both: double, hold: charge)</span><span><kbd>□</kbd> block</span><span><kbd>R1</kbd> chest</span><span><kbd>△</kbd> head</span><span><kbd>✕</kbd> jump (again in air)</span><span><kbd>○</kbd> dash</span><span><kbd>L1</kbd> lock on</span><span><kbd>R3</kbd> ability</span><span><kbd>D-pad ↓</kbd> kick</span><span><kbd>L3</kbd> camera</span>';
+    try { if (Battle.renderer) $('aimChip').innerHTML = (Battle.aimMode ? 'Shoulder view' : 'Arena view') + '<kbd>L3</kbd>'; } catch (e) {}
     return;
   }
   const k = a => `<kbd>${Keys.of(a)}</kbd>`, m = Keys.map;
@@ -4176,6 +4181,15 @@ class Fighter {
       if (!this.useArm(side)) return false;
       game.sfx('whoosh'); return true;
     }
+    // the charged double-arm attack (both triggers held): the arms' full double version, hitting harder and knocking further
+    if (a === 'charged') {
+      if (this.armWpn) {
+        if (!this.useArm(-1)) return false;
+        const up = W => Object.assign({}, W, { mult: W.mult * CHARGE.mult, kb: W.kb * CHARGE.kb, charged: true });
+        this.wpn = up(this.wpn); if (this.wpn2) this.wpn2 = up(this.wpn2);
+      } else { this.startAttack('heavy'); this.chargeId = this.attackId; }
+      game.chargeFx(this); return true;
+    }
     if (a === 'light' || a === 'heavy' || a === 'kick') { this.startAttack(a); return true; }
     // punchSide 1 throws with the left arm, 0 with the right
     if (a === 'left' || a === 'right') { this.startAttack('light', a === 'left' ? 1 : 0); return true; }
@@ -4214,6 +4228,17 @@ class Fighter {
     // a switched-on ability (jetpack, bubble) burns its fuel while on; pressing R again switches it off and keeps what is left.
     // While off the tank refills slowly (empty to full over the ability's cd); run it dry and it stays dead until it is back to half
     const AT = this.ability;
+    // jump again in the air: with a jetpack that lights (or cuts) the engines, otherwise it's one extra mid-air jump until you land
+    if (!this.air) this.airJumped = false;
+    else if (inp && inp.jump && this === game.p1 && !['ko', 'stun', 'dodge', 'special', 'victory'].includes(this.state)) {
+      const jetOk = AT && AT.kind === 'jet' && (this.abOn || !(this.abCd > 0 || this.abDry || (AT.toggle && this.abFuel <= 0.05) || (game.abilityLocked && game.abilityLocked())));
+      if (jetOk) inp = Object.assign({}, inp, { jump: false, ability: true });
+      else if (!this.airJumped) {
+        this.airJumped = true; inp = Object.assign({}, inp, { jump: false });
+        this.vy = Math.max(this.vy, Math.sqrt(2 * 26 * s.jump * 0.8 * (1 - 0.35 * this.worn('legs'))));
+        game.fovKick = Math.max(game.fovKick || 0, 2); game.sfx('jump'); game.burst(this.pos.clone(), 0xffffff, 10, 3);
+      }
+    }
     if (AT && AT.toggle && !this.abOn && this.abFuel < AT.dur) {
       this.abFuel = Math.min(AT.dur, this.abFuel + dt * AT.dur / AT.cd);
       if (this.abDry && this.abFuel >= AT.dur * 0.5) this.abDry = false;
@@ -4235,7 +4260,7 @@ class Fighter {
       } else this.autoT = 0;
     }
     if (inp) {
-      for (const a of ['dodge', 'special', 'ability', 'w1', 'w2', 'w3', 'heavy', 'kick', 'light', 'left', 'right']) if (inp[a]) { this.buffer = { a, t: 0.25 }; break; }
+      for (const a of ['dodge', 'special', 'ability', 'w1', 'w2', 'w3', 'charged', 'heavy', 'kick', 'light', 'left', 'right']) if (inp[a]) { this.buffer = { a, t: 0.25 }; break; }
       this.blockHeld = !!inp.block;
       // arm presses this close together count as pressing both buttons at once
       const armP = inp.left || inp.right; this.chordOk = armP && this.armT > 0; if (armP) this.armT = this.armWpn && this.armW[0].kind === 'proj' && this.armW[1].kind === 'proj' ? 0.06 : 0.12; // twin cannons need a tight window so fast alternating stays single shots
@@ -4493,24 +4518,30 @@ class LabAI {
 
 /* ---------- input ---------- */
 /* ---------- PS5 / any standard gamepad ----------
-   Buttons use the browser's standard layout (DualSense names): left stick moves, right stick moves the aim reticle (it
-   drifts back onto the opponent when you let go), R2 right arm, L2 left arm, both triggers the double shot, R1 block,
-   Cross jump, Circle dodge, Square kick, L1 ability, Triangle weapon 1, D-pad up/down weapons 2 and 3, R3 camera, Options pause */
-const PAD = { jump: 'pad0', dodge: 'pad1', kick: 'pad2', ability: 'pad4', w1: 'pad3', block: 'pad5', armL: 'pad6', armR: 'pad7', camera: 'pad11', pause: 'pad9', w2: 'pad12', w3: 'pad13' };
+   Buttons use the browser's standard layout (DualSense names), Sam's layout: left stick moves, right stick aims, L2 left arm,
+   R2 right arm, tap both triggers for the quick double-arm attack, hold both to charge the powerful double, Square block (hold),
+   R1 chest and shoulder weapons, Triangle head weapons, Cross jump (again in the air: double jump, or the jetpack if you have one),
+   L1 lock on (opponent within 10 m), Circle dash, L3 camera, R3 or D-pad up ability, D-pad down kick, Options pause */
+const PAD = { jump: 'pad0', dodge: 'pad1', block: 'pad2', head: 'pad3', lock: 'pad4', chest: 'pad5', pause: 'pad9', camera: 'pad10', ability: 'pad11', ability2: 'pad12', kick: 'pad13' };
+// both triggers held this long turns the quick double into the charged one; it hits CHARGE.mult harder with CHARGE.kb more knockback
+const CHARGE = { t: 0.5, mult: 1.9, kb: 1.6 };
+const LOCK = { range: 10, keep: 16 };   // lock on within 10 m; the lock lets go if they get more than 16 m away
 const Input = {
   held: new Set(), pressed: new Set(), touchMove: { x: 0, y: 0 }, touchHeld: new Set(),
-  padMove: { x: 0, y: 0 }, padDown: [], usingPad: false, aimIdle: 9,
+  padMove: { x: 0, y: 0 }, padDown: [], usingPad: false, locked: false, trg: { mode: 'idle', t: 0, first: 0 },
   // read the first connected gamepad once a frame: its buttons become 'padN' codes in held/pressed like keys, its sticks drive movement and aim
   poll(dt) {
     const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [], g = pads.find(q => q.mapping === 'standard') || pads[0];
     this.padMove.x = this.padMove.y = 0;
+    if (!Battle.active) this.locked = false;
     if (!g) { if (this.usingPad) this.setPad(false); return; }
     let any = false;
     g.buttons.forEach((b, i) => {
       const on = b.pressed || b.value > 0.35, was = this.padDown[i];
-      if (on && !was) { this.pressed.add('pad' + i); any = true; } if (on) this.held.add('pad' + i); else this.held.delete('pad' + i);
+      if (on && !was) { if (i !== 6 && i !== 7) this.pressed.add('pad' + i); any = true; } if (on && i !== 6 && i !== 7) this.held.add('pad' + i); else this.held.delete('pad' + i);
       this.padDown[i] = on;
     });
+    this.triggers(dt);
     const dz = v => Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82, ax = g.axes;
     const lx = dz(ax[0] || 0), ly = dz(ax[1] || 0), rx = dz(ax[2] || 0), ry = dz(ax[3] || 0);
     if (lx || ly) { const m = Math.min(1, Math.hypot(lx, ly)), a = Math.atan2(lx, -ly); this.padMove.x = Math.sin(a) * m; this.padMove.y = Math.cos(a) * m; any = true; }
@@ -4518,14 +4549,47 @@ const Input = {
     if (!this.usingPad || !Battle.active) return;
     if (this.pressed.has(PAD.pause)) { this.pressed.delete(PAD.pause); Battle.togglePause(); }
     if (this.pressed.has(PAD.camera)) { this.pressed.delete(PAD.camera); Battle.setAimMode(!Battle.aimMode); }
-    // aim: the right stick pushes the reticle round the screen; let go and it slides back onto the opponent's chest
+    if (this.pressed.has(PAD.lock)) { this.pressed.delete(PAD.lock); if (!Battle.paused) this.toggleLock(); }
+    const me = Battle.p1, foe = Battle.p2, gap = me && foe ? Math.hypot(foe.pos.x - me.pos.x, foe.pos.z - me.pos.z) : 0;
+    if (this.locked && (!foe || foe.state === 'ko' || me.state === 'ko' || gap > LOCK.keep)) { this.locked = false; if (me && foe && gap > LOCK.keep) Battle.popAt(me, 'LOCK LOST', 'note', 0.8); }
+    // aim: locked on, the reticle sticks to the opponent's chest; otherwise the right stick pushes it round the screen and it stays where you leave it
     const N = Battle.mouseNDC || (Battle.mouseNDC = new THREE.Vector2());
-    if (rx || ry) { this.aimIdle = 0; N.x = clamp(N.x + rx * dt * 1.5, -0.95, 0.95); N.y = clamp(N.y - ry * dt * 1.5, -0.9, 0.9); }
-    else { this.aimIdle += dt; if (this.aimIdle > 0.6 && Battle.p2 && Battle.cam) { const v = aimPt(Battle.p2).project(Battle.cam); if (v.z < 1) N.lerp(new THREE.Vector2(clamp(v.x, -0.95, 0.95), clamp(v.y, -0.9, 0.9)), 1 - Math.exp(-6 * dt)); } }
+    if (this.locked && Battle.cam) { const v = aimPt(foe).project(Battle.cam); if (v.z < 1) N.lerp(new THREE.Vector2(clamp(v.x, -0.95, 0.95), clamp(v.y, -0.9, 0.9)), 1 - Math.exp(-16 * dt)); }
+    else if (rx || ry) { N.x = clamp(N.x + rx * dt * 1.5, -0.95, 0.95); N.y = clamp(N.y - ry * dt * 1.5, -0.9, 0.9); }
     Battle.mouseIn = true;
-    const R = $('reticle'); R.style.left = ((N.x + 1) / 2 * innerWidth) + 'px'; R.style.top = ((1 - N.y) / 2 * innerHeight) + 'px';
+    const R = $('reticle'); R.style.left = ((N.x + 1) / 2 * innerWidth) + 'px'; R.style.top = ((1 - N.y) / 2 * innerHeight) + 'px'; R.classList.toggle('lock', this.locked);
   },
-  setPad(on) { this.usingPad = on; if (typeof renderHint === 'function') renderHint(); },
+  // L1: lock on to the opponent if they are within LOCK.range, or let go of the lock
+  toggleLock() {
+    const me = Battle.p1, foe = Battle.p2; if (!me || !foe) return;
+    if (this.locked) { this.locked = false; Battle.popAt(me, 'LOCK OFF', 'note', 0.6); return; }
+    const d = Math.hypot(foe.pos.x - me.pos.x, foe.pos.z - me.pos.z);
+    if (foe.state === 'ko') return;
+    if (d <= LOCK.range) { this.locked = true; Battle.popAt(foe, 'LOCKED ON', 'note', 0.8); this.rumble(0.15, 0.3, 60); }
+    else Battle.popAt(me, 'TOO FAR TO LOCK · ' + Math.round(d) + ' m', 'note', 0.9);
+  },
+  // the triggers: one trigger fires that arm (hold it to keep firing). Both together are the double-arm attack, fired when you
+  // let go: a quick tap gives the quick double, held for CHARGE.t it charges up into the powerful double. A lone trigger waits a
+  // few frames before firing so pressing both a hair apart still counts as both
+  triggers(dt) {
+    const T = this.trg, L = !!this.padDown[6], R = !!this.padDown[7], h = this.held;
+    h.delete('padHL'); h.delete('padHR'); this.charge = 0;
+    if (T.mode === 'idle') { if (L || R) { T.mode = L && R ? 'both' : 'wait'; T.t = 0; T.first = L ? 6 : 7; T.ready = false; } }
+    else if (T.mode === 'wait') {
+      T.t += dt;
+      if (L && R) { T.mode = 'both'; T.t = 0; T.ready = false; }
+      else if (T.t >= 0.07 || !(L || R)) { this.pressed.add(T.first === 6 ? 'padL' : 'padR'); T.mode = 'one'; }
+    } else if (T.mode === 'one') {
+      if (L && R) { T.mode = 'both'; T.t = 0; T.ready = false; }
+      else if (!L && !R) T.mode = 'idle';
+    } else if (T.mode === 'both') {
+      T.t += dt; this.charge = Math.min(1, T.t / CHARGE.t);
+      if (!T.ready && T.t >= CHARGE.t) { T.ready = true; this.rumble(0.5, 0.7, 120); if (Battle.active && Battle.p1) Battle.popAt(Battle.p1, 'CHARGED', 'crit', 0.6); }
+      if (!L || !R) { this.pressed.add(T.ready ? 'padChg' : 'padDbl'); T.mode = 'done'; this.charge = 0; }
+    } else if (T.mode === 'done' && !L && !R) T.mode = 'idle';
+    if (T.mode === 'one') { if (L) h.add('padHL'); if (R) h.add('padHR'); }
+  },
+  setPad(on) { const was = this.usingPad; this.usingPad = on; if (!on) { this.locked = false; $('reticle').classList.remove('lock'); } if (typeof renderHint === 'function') renderHint(); if (was !== on && Battle.p1) Battle.labelTiles(); },
   rumble(strong, weak, ms) {
     if (!this.usingPad) return;
     try { const g = [...navigator.getGamepads()].find(Boolean), A = g && g.vibrationActuator; if (A && A.playEffect) A.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }); } catch (e) {}
@@ -4542,19 +4606,23 @@ const Input = {
     // each arm has its own button; pressing one while the other is held (or both at once) is the double-arm smash
     // the arm keys fire one arm each. The left mouse button alternates arms (hold it to keep firing), the right button fires the
     // right arm, and both mouse buttons together (or J and K) give the double-arm attack
-    const pl = p.has(k.armL) || p.has('t-left') || p.has(PAD.armL), pr = p.has(k.armR) || p.has('mouse2') || p.has('t-right') || p.has(PAD.armR), pa = p.has('mouse0');
-    const hl = h.has(k.armL) || t.has('left') || h.has(PAD.armL), hr = h.has(k.armR) || h.has('mouse2') || t.has('right') || h.has(PAD.armR), ha = h.has('mouse0');
-    const both = (pl && (pr || hr)) || (pr && (hl || ha)) || (pa && (pr || hr));
+    const pl = p.has(k.armL) || p.has('t-left') || p.has('padL'), pr = p.has(k.armR) || p.has('mouse2') || p.has('t-right') || p.has('padR'), pa = p.has('mouse0');
+    const hl = h.has(k.armL) || t.has('left') || h.has('padHL'), hr = h.has(k.armR) || h.has('mouse2') || t.has('right') || h.has('padHR'), ha = h.has('mouse0');
+    const charged = p.has('padChg'), both = !charged && ((pl && (pr || hr)) || (pr && (hl || ha)) || (pa && (pr || hr)) || p.has('padDbl'));
+    // controller: Triangle fires a head weapon and R1 a chest / shoulder one (the first of that kind that is ready)
+    const ws = (Battle.p1 && Battle.p1.weapons) || [], cd = (Battle.p1 && Battle.p1.wcd) || [];
+    const slotW = slot => { const ids = ws.map((W, i) => W.slot === slot ? i : -1).filter(i => i >= 0); return ids.length ? (ids.find(i => !(cd[i] > 0)) ?? ids[0]) + 1 : 0; };
+    const pw = (p.has(PAD.head) ? [slotW('head')] : []).concat(p.has(PAD.chest) ? [slotW('chest')] : []);
     return {
       holdL: hl, holdR: hr && !ha, holdAlt: ha && !hr,
       mx, mz,
-      heavy: both, left: pl && !both, right: pr && !both, light: pa && !both,
+      heavy: both, charged, left: pl && !both && !charged, right: pr && !both && !charged, light: pa && !both && !charged,
       kick: p.has(k.kick) || p.has('t-kick') || p.has(PAD.kick),
-      w1: p.has(k.w1) || p.has(fr('Numpad1')) || p.has('t-w1') || p.has(PAD.w1), w2: p.has(k.w2) || p.has(fr('Numpad2')) || p.has('t-w2') || p.has(PAD.w2), w3: p.has(k.w3) || p.has(fr('Numpad3')) || p.has('t-w3') || p.has(PAD.w3),
+      w1: p.has(k.w1) || p.has(fr('Numpad1')) || p.has('t-w1') || pw.includes(1), w2: p.has(k.w2) || p.has(fr('Numpad2')) || p.has('t-w2') || pw.includes(2), w3: p.has(k.w3) || p.has(fr('Numpad3')) || p.has('t-w3') || pw.includes(3),
       dodge: p.has(k.dodge) || p.has('t-dodge') || p.has(PAD.dodge),
       jump: p.has(k.jump) || p.has('t-jump') || p.has(PAD.jump),
       special: false, // parts no longer come with special moves
-      ability: p.has(k.ability) || p.has('t-ability') || p.has(PAD.ability),
+      ability: p.has(k.ability) || p.has('t-ability') || p.has(PAD.ability) || p.has(PAD.ability2),
       block: h.has(k.block) || h.has('mouse1') || this.touchHeld.has('block') || h.has(PAD.block),
     };
   },
@@ -4975,6 +5043,7 @@ const Battle = {
     $('p1W').innerHTML = this.p1.weapons.map((W, i) => tile('ws' + i, W, WEAPON_ICON[W.id] || '', i + 1)).join('')
       + (this.p1.armW ? [...new Set([...this.p1.armW].reverse())].map(W => tile('wsArm-' + W.id, W, WEAPON_ICON[W.id] || '', weaponKey(this.p1.build.weapons, W.id))).join('') : '')
       + (AB ? tile('wsA', AB, ABILITY_ICON[AB.id] || '', Keys.of('ability')) : '');
+    this.labelTiles();
     $('wbtns').innerHTML = this.p1.weapons.map((W, i) => `<button type="button" data-w="${i + 1}">${W.name}<i></i></button>`).join('') + (AB ? `<button type="button" data-w="A" id="wbA">${AB.name}<i></i></button>` : '');
     for (const b of $('wbtns').children) b.addEventListener('pointerdown', e => { e.preventDefault(); Input.pressed.add(b.dataset.w === 'A' ? 't-ability' : 't-w' + b.dataset.w); });
     $('p2Name').innerHTML = this.lab ? `<small>TEST DUMMY</small>${buildName(this.enemyBuild)}` : `<small>CPU · ${difficulty.toUpperCase()}</small>${buildName(this.enemyBuild)}`;
@@ -5056,7 +5125,8 @@ const Battle = {
       this.applyHit(att, def, { mult: K.mult, kb: K.kb, stun: K.stun, stop: 0.08, zone: 'legs' }); return;
     }
     if (d > att.stats.reach + def.radius || this.facing(att, def) < 0.42) { if (kind === 'heavy') this.sfx('whoosh'); return; }
-    this.applyHit(att, def, kind === 'light' ? { mult: 1, kb: 4.5, stun: 0.3, stop: 0.05 } : { mult: 2.3 * att.stats.heavyMul, kb: 11, stun: 0.55, guardBreak: true, stop: 0.1, heavy: true });
+    const ch = kind === 'heavy' && att.chargeId === att.attackId;   // the charged double punch
+    this.applyHit(att, def, kind === 'light' ? { mult: 1, kb: 4.5, stun: 0.3, stop: 0.05 } : { mult: 2.3 * att.stats.heavyMul * (ch ? CHARGE.mult : 1), kb: 11 * (ch ? CHARGE.kb : 1), stun: ch ? 0.8 : 0.55, guardBreak: true, stop: ch ? 0.14 : 0.1, heavy: true });
   },
   specialHit(att, def) {
     const d = Math.hypot(def.pos.x - att.pos.x, def.pos.z - att.pos.z);
@@ -5451,6 +5521,17 @@ const Battle = {
     const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08, 8, 48), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 }));
     m.rotation.x = Math.PI / 2; m.position.set(p.x, 0.6, p.z); this.scene.add(m); this.rings.push({ m, t: 0 });
   },
+  chargeFx(f) {
+    this.burst(f.pos.clone().setY(f.pos.y + f.rig.height * 0.6), 0xffe14d, 22, 6); this.shake = Math.max(this.shake, 0.25);
+    if (f === this.p1) { this.fovKick = Math.max(this.fovKick || 0, 5); Input.rumble(0.8, 0.5, 160); }
+  },
+  // the key letters on the weapon / ability tiles follow whichever you're using, keyboard or controller
+  labelTiles() {
+    const f = this.p1, pad = Input.usingPad, b = id => { const e = $(id); return e && e.querySelector('b'); }; if (!f) return;
+    f.weapons.forEach((W, i) => { const e = b('ws' + i); if (e) e.textContent = pad ? (W.slot === 'head' ? '△' : 'R1') : i + 1; });
+    if (f.armW) { const [Wr, Wl] = f.armW; for (const W of new Set(f.armW)) { const e = b('wsArm-' + W.id); if (e) e.textContent = pad ? (Wr === Wl ? 'L2 R2' : W === Wl ? 'L2' : 'R2') : weaponKey(f.build.weapons, W.id); } }
+    const a = b('wsA'); if (a) a.textContent = pad ? (f.ability && f.ability.kind === 'jet' ? '✕✕' : 'R3') : Keys.of('ability');
+  },
   abilityLocked() { return !this.lab && this.phase === 'fight' && (this.arenaT || 0) < ABILITY_LOCK; }, // arenaT: fight time this round
   lockedNote() { const now = performance.now(); if (now - (this._lockN || 0) < 900) return; this._lockN = now; this.popAt(this.p1, 'ABILITY IN ' + Math.ceil(ABILITY_LOCK - (this.arenaT || 0)) + 's', 'note', 0.7); },
   popAt(f, text, cls, life) {
@@ -5537,7 +5618,7 @@ const Battle = {
   setAimMode(on) {
     this.aimMode = on; try { localStorage.setItem('forge-arena-aim', on ? '1' : '0'); } catch (e) {}
     if (on && this.p1 && this.p2) this.aimYaw = Math.atan2(this.p2.pos.x - this.p1.pos.x, this.p2.pos.z - this.p1.pos.z);
-    $('aimChip').innerHTML = (on ? 'Shoulder view' : 'Arena view') + '<kbd>' + Keys.of('camera') + '</kbd>';
+    $('aimChip').innerHTML = (on ? 'Shoulder view' : 'Arena view') + '<kbd>' + (Input.usingPad ? 'L3' : Keys.of('camera')) + '</kbd>';
   },
   updateCamera(dt, snap) {
     const p = this.p1.pos.clone(), e = this.p2.pos.clone(); p.y = Math.max(p.y, -1.5); e.y = Math.max(e.y, -1.5);
@@ -5683,7 +5764,7 @@ const Battle = {
     if (this.camBase) this.cam.position.copy(this.camBase);
     this.updateCamera(rawDt);
     this.camFx(rawDt, time);
-    { const R = $('reticle'), show = this.mouseIn && !this.paused && (!!(this.p1.armW && this.p1.armW.some(W => W.id === 'cannon')) || (this.p1.ability && this.p1.ability.kind === 'blink')) && this.p1.state !== 'ko';
+    { const R = $('reticle'), show = this.mouseIn && !this.paused && (!!(this.p1.armW && this.p1.armW.some(W => W.id === 'cannon')) || (this.p1.ability && this.p1.ability.kind === 'blink') || Input.locked) && this.p1.state !== 'ko';
       R.hidden = !show; bCanvas.classList.toggle('has-reticle', show); if (show) { this.mouseAimPoint(this.p1); R.classList.toggle('on', !!this.mouseOnOpp); } }
     this.fadeCover(rawDt);
     this.sky.position.copy(this.cam.position);
