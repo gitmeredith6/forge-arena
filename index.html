@@ -435,11 +435,26 @@ kbd { font-family: var(--f-body); font-weight: 700; font-size: 12px; color: var(
 @keyframes hm { 0% { opacity: 1; transform: scale(0.7); } 30% { opacity: 1; transform: scale(1.12); } 100% { opacity: 0; transform: scale(1); } }
 @keyframes hmk { 0% { opacity: 1; transform: scale(0.6) rotate(0); } 25% { opacity: 1; transform: scale(1.5); } 100% { opacity: 0; transform: scale(1.3); } }
 /* cannon reticle that follows the mouse (red over the opponent) */
+.scope { position: absolute; inset: 0; pointer-events: none; z-index: 0; --r: min(40vh, 40vw);
+  background: radial-gradient(circle at 50% 50%, transparent 0 calc(var(--r) - 2px), #0b0d10 calc(var(--r) - 1px) calc(var(--r) + 7px), rgba(3, 4, 6, 0.96) calc(var(--r) + 8px)); }
+.scope::before { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1); border-radius: 50%; box-shadow: inset 0 0 60px 18px #000c; }
+.scope .sc-x, .scope .sc-y { position: absolute; left: 50%; top: 50%; background: linear-gradient(90deg, #0b0d10 0 calc(50% - 22px), transparent calc(50% - 22px) calc(50% + 22px), #0b0d10 calc(50% + 22px)); }
+.scope .sc-x { width: calc(var(--r) * 2); height: 2px; margin: -1px 0 0 calc(var(--r) * -1); }
+.scope .sc-y { width: calc(var(--r) * 2); height: 2px; margin: -1px 0 0 calc(var(--r) * -1); transform: rotate(90deg); }
+.scope .sc-x::after { content: ''; position: absolute; left: 0; right: 0; top: -3px; height: 8px; background: radial-gradient(circle, #0b0d10 0 2px, transparent 2.5px) center / 28px 8px repeat-x; -webkit-mask: linear-gradient(90deg, #000 0 calc(50% - 30px), transparent calc(50% - 30px) calc(50% + 30px), #000 calc(50% + 30px)); mask: linear-gradient(90deg, #000 0 calc(50% - 30px), transparent calc(50% - 30px) calc(50% + 30px), #000 calc(50% + 30px)); }
+.scope .sc-dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #ff3b2f; box-shadow: 0 0 6px #ff3b2f; }
+.scope .sc-load { position: absolute; left: 50%; top: calc(50% + 34px); width: 70px; height: 4px; margin-left: -35px; border-radius: 2px; background: #0008; opacity: 0; transition: opacity 0.15s; }
+.scope .sc-load::after { content: ''; position: absolute; inset: 0; border-radius: 2px; background: #ffd27a; transform-origin: left; transform: scaleX(calc(1 - var(--k, 0))); }
+.scope .sc-load.on { opacity: 1; }
+#battleCanvas.scoped { cursor: none; }
 .reticle { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; z-index: 3; }
 .reticle i { position: absolute; inset: 0; border: 2px solid #ffe14d; border-radius: 50%; box-shadow: 0 0 0 1px #000a, inset 0 0 0 1px #000a; transition: transform 0.1s, border-color 0.1s; }
 .reticle i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #ffe14d; }
 .reticle.on i { border-color: var(--p2); transform: scale(0.78); }
 .reticle.on i::after { background: var(--p2); }
+/* controller lock-on (L1): corner brackets close in round the reticle */
+.reticle::before { content: ''; position: absolute; inset: -9px; border: 2px solid transparent; border-radius: 4px; opacity: 0; transform: scale(1.4); transition: transform 0.15s, opacity 0.15s; }
+.reticle.lock::before { opacity: 1; transform: scale(1); border-color: var(--p2); -webkit-mask: linear-gradient(#000 0 0) top left / 9px 9px no-repeat, linear-gradient(#000 0 0) top right / 9px 9px no-repeat, linear-gradient(#000 0 0) bottom left / 9px 9px no-repeat, linear-gradient(#000 0 0) bottom right / 9px 9px no-repeat; mask: linear-gradient(#000 0 0) top left / 9px 9px no-repeat, linear-gradient(#000 0 0) top right / 9px 9px no-repeat, linear-gradient(#000 0 0) bottom left / 9px 9px no-repeat, linear-gradient(#000 0 0) bottom right / 9px 9px no-repeat; }
 #battleCanvas.has-reticle { cursor: none; }
 /* camera switch chip (arena view / shoulder view) */
 .aim-chip { position: absolute; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 4; background: #0b0f18cc; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; color: var(--cream); font-size: 12px; font-weight: 700; }
@@ -664,12 +679,14 @@ kbd { font-family: var(--f-body); font-weight: 700; font-size: 12px; color: var(
     <p class="key-note">Plug in or pair a DualSense (or any standard controller) and press a button; the game switches to it, and back to keyboard and mouse as soon as you use them.</p>
     <div class="key-list">
       <div class="key-row"><span>Move</span><b class="key-btn">L stick</b></div><div class="key-row"><span>Aim</span><b class="key-btn">R stick</b></div>
-      <div class="key-row"><span>Right arm</span><b class="key-btn">R2</b></div><div class="key-row"><span>Left arm</span><b class="key-btn">L2</b></div>
-      <div class="key-row"><span>Double shot</span><b class="key-btn">L2 + R2</b></div><div class="key-row"><span>Block (hold)</span><b class="key-btn">R1</b></div>
-      <div class="key-row"><span>Jump</span><b class="key-btn">✕</b></div><div class="key-row"><span>Dodge</span><b class="key-btn">○</b></div>
-      <div class="key-row"><span>Kick</span><b class="key-btn">□</b></div><div class="key-row"><span>Ability</span><b class="key-btn">L1</b></div>
-      <div class="key-row"><span>Weapon 1</span><b class="key-btn">△</b></div><div class="key-row"><span>Weapons 2 / 3</span><b class="key-btn">D-pad ↑ ↓</b></div>
-      <div class="key-row"><span>Switch camera</span><b class="key-btn">R3</b></div><div class="key-row"><span>Pause</span><b class="key-btn">Options</b></div>
+      <div class="key-row"><span>Left arm</span><b class="key-btn">L2</b></div><div class="key-row"><span>Right arm</span><b class="key-btn">R2</b></div>
+      <div class="key-row"><span>Quick double attack</span><b class="key-btn">Tap L2 + R2</b></div><div class="key-row"><span>Charged double attack</span><b class="key-btn">Hold L2 + R2</b></div>
+      <div class="key-row"><span>Block (hold)</span><b class="key-btn">□</b></div><div class="key-row"><span>Mid Section weapons</span><b class="key-btn">R1</b></div>
+      <div class="key-row"><span>Head weapons</span><b class="key-btn">△</b></div><div class="key-row"><span>Jump</span><b class="key-btn">✕</b></div>
+      <div class="key-row"><span>Double jump (or jetpack)</span><b class="key-btn">✕ in the air</b></div><div class="key-row"><span>Dash</span><b class="key-btn">○</b></div>
+      <div class="key-row"><span>Lock on (within 10 m)</span><b class="key-btn">L1</b></div><div class="key-row"><span>Switch camera</span><b class="key-btn">L3</b></div>
+      <div class="key-row"><span>Ability</span><b class="key-btn">R3 / D-pad ↑</b></div><div class="key-row"><span>Kick</span><b class="key-btn">D-pad ↓</b></div>
+      <div class="key-row"><span>Sniper scope</span><b class="key-btn">D-pad →</b></div><div class="key-row"><span>Pause</span><b class="key-btn">Options</b></div>
     </div>
   </div>
 </section>
@@ -737,6 +754,7 @@ kbd { font-family: var(--f-body); font-weight: 700; font-size: 12px; color: var(
 <section id="battle" hidden aria-label="Arena">
   <canvas id="battleCanvas"></canvas>
   <div class="fx" id="fx"></div>
+  <div class="scope" id="scope" hidden><i class="sc-x"></i><i class="sc-y"></i><b class="sc-dot"></b><span class="sc-load" id="scopeLoad"></span></div>
   <div class="hud">
     <div class="hp-side">
       <div class="hp-name" id="p1Name"></div>
@@ -990,8 +1008,8 @@ const STAT_VIEW = [
 /* weapons: pick up to two. Head and chest weapons each get a numbered button and cooldown; an arm weapon replaces your punches. Grouped by where they mount */
 const WEAPON_GROUPS = [
   { slot: 'head',  label: 'Head',     effect: 'Eyes and coil', color: '#ff6b6b' },
-  { slot: 'chest', label: 'Chest & shoulders', effect: 'Reactor and rockets', color: '#7fd8ff' },
-  { slot: 'arms',  label: 'Arms',     effect: 'Cannons or saws', color: '#ffb547' },
+  { slot: 'chest', label: 'Mid Section', effect: 'Reactor and rockets', color: '#7fd8ff' },
+  { slot: 'arms',  label: 'Arms',     effect: 'Cannons, saws or rifle', color: '#ffb547' },
 ];
 const WEAPONS = [
   { id: 'laser',   slot: 'head',  name: 'Laser Eyes',      desc: 'Beams fire straight from the eyes and burn the target at long range.', cd: 7,  w: 0.25, a: 0.6,  r: 0.25, move: 0.5,  kind: 'beam',  from: 'eyes',  tick: 0.1,  mult: 0.8, kb: 0.4, range: 14, color: 0xff3b3b },
@@ -1000,12 +1018,17 @@ const WEAPONS = [
   { id: 'rockets', slot: 'chest', name: 'Shoulder Rockets', desc: 'Launchers rise out of the shoulder pads and fire four homing rockets.', cd: 10, w: 0.35, a: 0.45, r: 0.3, move: 0.6, kind: 'proj', proj: 'rocket', count: 4, speed: 12, mult: 1.1, kb: 4, homing: 2.4, color: 0xffb547, ui: 0xa6f03c },
   { id: 'cannon',  slot: 'arms',  name: 'Hand Cannons',    desc: 'Forearm cannons that fire where your mouse points. Click (or hold) the left mouse button to fire the arms in turn, or J/K for one arm: light arms spray fast, weak shells, heavy arms fire slow, devastating ones. Both mouse buttons together fire a powerful double blast.', cd: 6, w: 0.45, a: 0.04, r: 0.35, move: 1, kind: 'proj', proj: 'shell', count: 2, speed: 22, mult: 0.9, kb: 13, stun: 0.45, color: 0xffd27a, ui: 0xffe14d },
   { id: 'saws',    slot: 'arms',  name: 'Chainsaw Arms',   desc: 'Forearm chainsaws. J or K jabs with that arm; both together grind with both saws.', cd: 8, w: 0.2, a: 0.8, r: 0.3, move: 0.55, kind: 'grind', tick: 0.1, reach: 0.45, mult: 0.11, stun: 0.12, color: 0xff9f43, ui: 0xc3cbd8 },
+  { id: 'sniper',  slot: 'arms',  name: 'Sniper Rifle',    desc: 'A scoped long-barrel rifle. Hard-hitting shots, strongest from range, with big head-shot damage. Heavy recoil and one round every 3.5 seconds (the rifle butt strikes while it reloads). C (D-pad right) looks through the scope.', cd: 3.5, w: 0.1, a: 0.02, r: 0.5, move: 0.75, kind: 'proj', proj: 'slug', count: 1, speed: 120, mult: 1.9, kb: 9, stun: 0.3, headMul: 1.6, color: 0xfff1c2, ui: 0x8fe3ff },
 ];
 const WEAPON = Object.fromEntries(WEAPONS.map(w => [w.id, w]));
 const MAX_WEAPONS = 2;
 const EMP_DUR = 2.4; // how long the Tesla dome stays up around its fighter
 // cannons and saws replace a forearm. One of them goes on both arms; two different ones go one per arm
-const ARM_SWAP = ['cannon', 'saws'];
+const ARM_SWAP = ['cannon', 'saws', 'sniper'];
+// sniper rifle: one round, SNIPER.reload seconds between shots for the whole fighter (both rifles share it). Shots under near m do
+// nearMul of the damage, full damage from full m out. The scope narrows the view to fov degrees; the mouse (or right stick) swings it
+// up to yawR / pitchR radians either side of where it started
+const SNIPER = { reload: 3.5, near: 4, full: 11, nearMul: 0.6, fov: 15, yawR: 0.6, pitchR: 0.32, kick: 0.09, push: 6 };
 // tabled ideas, kept in the code but switched off
 const FURNACE_JETPACK = false;
 /* abilities: pick one. Used with R in a fight, each on its own cooldown. They run through the weapon state like a weapon would */
@@ -1037,6 +1060,7 @@ const WEAPON_ICON = {
   reactor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5V9M4.6 16.3l4.8-2.8M19.4 16.3l-4.8-2.8"/></svg>',
   rockets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c2.8 2.4 3.8 5.8 3.8 9.5v4H8.2v-4c0-3.7 1-7.1 3.8-9.5z"/><path d="M8.2 12.5L5 16.5v2.5l3.2-1.4M15.8 12.5l3.2 4v2.5l-3.2-1.4"/><path d="M10.4 19l1.6 3 1.6-3"/><circle cx="12" cy="9" r="1.4"/></svg>',
   cannon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8.5" width="11" height="7" rx="2"/><rect x="13.5" y="6.5" width="4.5" height="11" rx="1.5"/><path d="M20.5 8.5l1.5-1M21 12h1.5M20.5 15.5l1.5 1"/></svg>',
+  sniper: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 14.5h4l1.5-2h9.5M16.5 12.5h6"/><rect x="5" y="12.5" width="7" height="4" rx="1"/><path d="M8 16.5v3.5h2.5"/><rect x="6.5" y="6.5" width="8" height="3" rx="1.5"/><path d="M8.5 9.5v3M12.5 9.5v3M21 11v3"/></svg>',
   saws: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.0 5.0 L17.3 3.5 L16.1 6.3 L21.3 8.2 L18.7 9.8 L21.7 14.4 L18.7 14.2 L18.5 19.6 L16.1 17.7 L12.8 22.0 L12.0 19.0 L6.7 20.5 L7.9 17.7 L2.7 15.8 L5.3 14.2 L2.3 9.6 L5.3 9.8 L5.5 4.4 L7.9 6.3 L11.2 2.0Z"/><circle cx="12" cy="12" r="2.4"/></svg>',
 };
 // the colour a weapon or ability shows in menus and the HUD (ui when its in-game effect colour would clash with another icon)
@@ -1052,6 +1076,7 @@ const armLoadout = ws => { const a = (ws || []).filter(id => ARM_SWAP.includes(i
 const ARM_SINGLE = {
   cannon: { count: 1, w: 0.03, a: 0.02, r: 0.12, mult: 0.27, kb: 3, stun: 0 },
   saws:   { w: 0.16, a: 0.36, r: 0.2, mult: 0.12, stun: 0.08 },
+  sniper: {},
 };
 const armVariant = (W, side) => side < 0 ? W : Object.assign({}, W, ARM_SINGLE[W.id], { side });
 // the key shown for a weapon: arm weapons use J and K, the rest are numbered in the order they were added
@@ -1062,7 +1087,7 @@ const KEY_ACTIONS = [
   ['up', 'Move forward', 'KeyW'], ['down', 'Move back', 'KeyS'], ['left', 'Move left', 'KeyA'], ['right', 'Move right', 'KeyD'],
   ['jump', 'Jump', 'Space'], ['dodge', 'Dodge', 'ShiftLeft'], ['block', 'Block (hold)', 'KeyE'], ['kick', 'Kick', 'KeyF'],
   ['ability', 'Ability', 'KeyQ'], ['w1', 'Weapon 1', 'Digit1'], ['w2', 'Weapon 2', 'Digit2'], ['w3', 'Weapon 3', 'Digit3'],
-  ['armL', 'Left arm', 'KeyZ'], ['armR', 'Right arm', 'KeyX'], ['camera', 'Switch camera', 'KeyV'],
+  ['armL', 'Left arm', 'KeyZ'], ['armR', 'Right arm', 'KeyX'], ['camera', 'Switch camera', 'KeyV'], ['scope', 'Sniper scope', 'KeyC'],
 ];
 const Keys = {
   key: 'forge-arena-keys', map: {},
@@ -2454,6 +2479,33 @@ function makeFighterModel(build, accent, shOff = 0) {
       const ring = mesh(new THREE.TorusGeometry(br * 0.82, br * 0.1, 8, 24), gT, wg, 0, -L * 1.045, 0); ring.rotation.x = Math.PI / 2;
       (rig.mount.arms.cannon = rig.mount.arms.cannon || [])[ai] = mark(wg, 0, -L * 1.1, 0);
       arm.fist.position.set(0, -L * 1.0, 0);
+    } else if (FW === 'sniper') {
+      // long-barrel rifle: an armoured receiver over the forearm with a magazine and bolt, a long fluted barrel with a muzzle brake,
+      // and a scope on two rings along the top (the side that faces up when the arm aims)
+      const L = Lw * [1.95, 1.85, 1.7][tw2] * (T.id === 'titan' ? 1.1 : 1), hv = Math.max(vr * 1.05, 0.07), br = 0.03 * [1, 1.2, 1.45][tw2];
+      mesh(rbox(hv * 2, L * 0.3, hv * 2, hv * 0.4), topM, wg, 0, -L * 0.18, 0);
+      for (const sx of [-1, 1]) mesh(rbox(0.012, L * 0.24, hv * 0.8, 0.004), gT, wg, sx * hv * 1.02, -L * 0.18, 0);
+      mesh(rbox(hv * 0.9, L * 0.13, hv * 0.8, hv * 0.15), dark, wg, 0, -L * 0.22, -hv * 1.25);
+      const bolt = mesh(new THREE.CylinderGeometry(hv * 0.12, hv * 0.12, hv * 0.9, 8), joint, wg, hv * 1.3, -L * 0.1, hv * 0.4); bolt.rotation.z = Math.PI / 2;
+      mesh(new THREE.SphereGeometry(hv * 0.2, 10, 8), dark, wg, hv * 1.75, -L * 0.1, hv * 0.4);
+      mesh(new THREE.CylinderGeometry(br * 1.9, br * 2.1, L * 0.12, 18), joint, wg, 0, -L * 0.38, 0);
+      mesh(new THREE.CylinderGeometry(br, br * 1.25, L * 0.58, 16), steelW, wg, 0, -L * 0.73, 0);
+      for (let i = 0; i < 3; i++) mesh(rbox(br * 0.5, L * 0.36, br * 2.4, br * 0.2), dark, wg, 0, -L * 0.62, 0).rotation.y = i * Math.PI / 3;
+      for (const y of [0.47, 0.88]) { const bd = mesh(new THREE.TorusGeometry(br * 1.3, br * 0.28, 6, 16), dark, wg, 0, -L * y, 0); bd.rotation.x = Math.PI / 2; }
+      mesh(rbox(br * 3.2, L * 0.09, br * 3.2, br * 0.5), dark, wg, 0, -L * 1.03, 0);
+      for (const sx of [-1, 1]) mesh(rbox(0.01, L * 0.05, br * 2.2, 0.003), gT, wg, sx * br * 1.62, -L * 1.03, 0);
+      mesh(new THREE.CircleGeometry(br * 0.8, 14), stdMat(0x050506, { roughness: 0.9 }), wg, 0, -L * 1.076, 0).rotation.x = Math.PI / 2;
+      const sr = hv * 0.42, sz = hv + sr * 1.5;
+      for (const y of [0.08, 0.28]) { mesh(rbox(hv * 0.5, L * 0.04, sz - hv + sr * 0.2, hv * 0.08), dark, wg, 0, -L * y, hv + (sz - hv) / 2); const rg = mesh(new THREE.TorusGeometry(sr * 1.02, sr * 0.18, 6, 16), joint, wg, 0, -L * y, sz); rg.rotation.x = Math.PI / 2; }
+      mesh(new THREE.CylinderGeometry(sr * 0.8, sr * 0.8, L * 0.34, 16), dark, wg, 0, -L * 0.18, sz);
+      mesh(new THREE.CylinderGeometry(sr * 1.15, sr * 0.8, L * 0.1, 18), dark, wg, 0, -L * 0.4, sz);
+      mesh(new THREE.CylinderGeometry(sr * 0.8, sr * 1.0, L * 0.07, 16), dark, wg, 0, L * 0.02, sz);
+      mesh(new THREE.CylinderGeometry(sr * 0.32, sr * 0.32, sr * 0.7, 10), joint, wg, 0, -L * 0.18, sz + sr * 1.05);
+      mesh(new THREE.CylinderGeometry(sr * 0.32, sr * 0.32, sr * 0.7, 10), joint, wg, sr * 1.05, -L * 0.18, sz).rotation.z = Math.PI / 2;
+      const lr = mesh(new THREE.TorusGeometry(sr * 1.12, sr * 0.08, 6, 20), gT, wg, 0, -L * 0.452, sz); lr.rotation.x = Math.PI / 2;
+      mesh(new THREE.CircleGeometry(sr * 1.0, 18), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff4a3a).multiplyScalar(1.6) }), wg, 0, -L * 0.456, sz).rotation.x = Math.PI / 2;
+      (rig.mount.arms.sniper = rig.mount.arms.sniper || [])[ai] = mark(wg, 0, -L * 1.1, 0);
+      arm.fist.position.set(0, -L * 1.0, 0);
     } else {
       const BL = Lw * [1.3, 1.2, 0.95][tw2], bw = vr * 1.45, t = Math.max(0.018, vr * 0.2), y0 = -Lw * 0.42, h = bw / 2;
       // rounded engine housing with glowing rings, an exhaust and a pull handle
@@ -2640,12 +2692,13 @@ function animateRig(rig, f, dt, time) {
       const R = f.punchSide ? 'aL' : 'aR', O = f.punchSide ? 'aR' : 'aL', zs = f.punchSide ? 1 : -1;
       rate = 34;
       if (st === 'light') {
-        if (t < tm.w) { P[R].x = 0.35; P[R].e = -1.9; P.tw = -0.25 * zs; }
+        // the swing starts SWING_LEAD before the hit check so the fist is nearly out when the hit (and its freeze) lands
+        if (t < tm.w - SWING_LEAD * 0.8) { P[R].x = 0.35; P[R].e = -1.9; P.tw = -0.25 * zs; }
         else if (t < tm.w + tm.a + tm.r * 0.5) { P[R].x = -1.6; P[R].e = 0; P[R].r = 0; P[R].z = zs * 0.12 * -1; P.tw = 0.35 * zs; P.bx = 0.12; }
         else { P[R].x = -0.6; P[R].e = -1.2; }
         P[O].x = -0.8; P[O].e = -1.7;
       } else {
-        if (t < tm.w) { const k = t / tm.w; P.aR.x = P.aL.x = -2.9 * k; P.aR.e = P.aL.e = -0.9; P.bx = -0.18 * k; rate = 12; }
+        if (t < tm.w - SWING_LEAD) { const k = t / tm.w; P.aR.x = P.aL.x = -2.9 * k; P.aR.e = P.aL.e = -0.9; P.bx = -0.18 * k; rate = 12; }
         else if (t < tm.w + tm.a + tm.r * 0.45) { P.aR.x = P.aL.x = -1.05; P.aR.e = P.aL.e = 0; P.aR.r = P.aL.r = 0; P.aR.z = 0.25; P.aL.z = -0.25; P.bx = 0.32; rate = 40; }
         else { P.aR.x = P.aL.x = -0.6; P.aR.e = P.aL.e = -1.2; P.bx = 0.1; }
       }
@@ -2657,7 +2710,7 @@ function animateRig(rig, f, dt, time) {
         // one arm: that arm aims, slashes or jabs while the other stays up on guard (or, with two different arm weapons, does its own)
         const one = (W, solo) => {
           const A = W.side ? 'aL' : 'aR', zs = W.side ? 1 : -1, tw = solo ? 1 : 0, live = t >= W.w && t < W.w + W.a + W.r * 0.4;
-          if (W.kind === 'proj') { if (t < W.w + W.a + W.r * 0.5) { P[A].x = -1.5; P[A].e = -0.1; P[A].r = 0; P.tw = 0.15 * zs * tw; } }
+          if (W.kind === 'proj') { if (t < W.w + W.a + W.r * 0.5) { const kick = W.id === 'sniper' && t >= W.w ? Math.exp(-(t - W.w) * 9) : 0; P[A].x = -1.5 - 0.6 * kick; P[A].e = -0.1 - 0.5 * kick; P[A].r = 0; P.tw = 0.15 * zs * tw; } }
           else if (W.kind === 'melee') {
             if (t < W.w) { P[A].x = -2.3; P[A].z = -0.7 * zs; P[A].e = -1.0; P.tw = -0.3 * zs * tw; }
             else if (live) { P[A].x = -1.3; P[A].z = 0.55 * zs; P[A].e = -0.15; P.tw = 0.35 * zs * tw; P.bx = 0.15; rate = 40; }
@@ -2681,7 +2734,7 @@ function animateRig(rig, f, dt, time) {
       } else if (W.slot === 'head') { P.bx = 0.1; }
     } else if (st === 'kick') {
       // each bottom kicks its own way: legs snap a front kick, hover spins, rollers and treads ram, the serpent whips its tail
-      const tm = f.timing('kick'), wind = t < tm.w, hit = !wind && t < tm.w + tm.a + tm.r * 0.4;
+      const tm = f.timing('kick'), wind = t < tm.w - SWING_LEAD, hit = !wind && t < tm.w + tm.a + tm.r * 0.4;
       rate = wind ? 18 : 34;
       if (rig.legs.length === 2) {
         if (wind) { P.lR.x = 0.45; P.lR.k = 1.4; P.lL.k = 0.25; P.bx = -0.08; }
@@ -2942,6 +2995,8 @@ function animateRig(rig, f, dt, time) {
 }
 
 // battle camera presets (distances in metres; "far" terms widen the shot as the fighters separate past 7 m)
+// combat feel (v207): how early a swing starts moving before its hit check, and how fast fighters turn and get up to speed
+const SWING_LEAD = 0.06, MOVE_RESP = 28;
 const CAM_VIEWS = {
   chase:     { back: 5.4, backK: 0.35, side: 1.5, up: 3.3, upK: 0.15, lookT: 0.5, lookY: 1.2 },
   shoulder:  { back: 4.6, backK: 0.35, side: 3.0, sideK: 0.1, up: 3.6, upK: 0.18, lookT: 0.55, lookY: 1.1 },
@@ -2997,6 +3052,30 @@ const SFX = {
   tone(f1, f2, dur, type, gain) { if (!this.ctx || this.muted) return; const o = this.ctx.createOscillator(); o.type = type; const t = this.env(o, gain, dur); o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur); o.start(t); o.stop(t + dur); },
   // recorded clips (SND), decoded once; each falls back to the old synth sound until it has loaded
   bufs: {}, sndLoad: false, voices: [],
+  // sniper rifle: a sharp supersonic crack, a deep body thump and a rolling echo
+  sniper(g = 1) {
+    if (!this.ctx || this.muted || g < 0.01) return;
+    try {
+      const x = this.ctx, t = x.currentTime, out = x.createGain(); out.gain.value = 0.55 * g; out.connect(x.destination);
+      const nz = (t0, dur, type, f, q, gain) => { const s = x.createBufferSource(); s.buffer = this.noiseBuf; const fl = x.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const e = x.createGain(); e.gain.setValueAtTime(gain, t0); e.gain.exponentialRampToValueAtTime(0.001, t0 + dur); s.connect(fl); fl.connect(e); e.connect(out); s.start(t0); s.stop(t0 + dur); };
+      nz(t, 0.045, 'highpass', 3200, 0.7, 1.4);
+      nz(t, 0.3, 'lowpass', 1100, 0.7, 1.0);
+      const o = x.createOscillator(), e = x.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.25); e.gain.setValueAtTime(1.1, t); e.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(e); e.connect(out); o.start(t); o.stop(t + 0.32);
+      nz(t + 0.16, 0.5, 'lowpass', 700, 0.5, 0.35); nz(t + 0.42, 0.6, 'lowpass', 500, 0.5, 0.15);
+      setTimeout(() => { try { out.disconnect(); } catch (e) {} }, 1500);
+    } catch (e) {}
+  },
+  // rifle bolt: back and forward, two sharp metal clicks
+  reload(g = 0.5) {
+    if (!this.ctx || this.muted || g < 0.01) return;
+    try {
+      const x = this.ctx, t = x.currentTime;
+      for (const [d, f, k] of [[0, 2600, 1], [0.13, 3400, 0.8]]) {
+        const s = x.createBufferSource(); s.buffer = this.noiseBuf; const bp = x.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 6; const e = x.createGain(); e.gain.setValueAtTime(g * k * 1.6, t + d); e.gain.exponentialRampToValueAtTime(0.001, t + d + 0.05); s.connect(bp); bp.connect(e); e.connect(x.destination); s.start(t + d); s.stop(t + d + 0.06);
+        const o = x.createOscillator(), oe = x.createGain(); o.type = 'square'; o.frequency.setValueAtTime(f * 0.45, t + d); oe.gain.setValueAtTime(g * k * 0.12, t + d); oe.gain.exponentialRampToValueAtTime(0.001, t + d + 0.03); o.connect(oe); oe.connect(x.destination); o.start(t + d); o.stop(t + d + 0.04);
+      }
+    } catch (e) {}
+  },
   // match-end stinger: a distorted power-chord riff with kick, snare and crash. Win climbs and rings out; a loss drags down to a low, dissonant chord
   metalSting(won) {
     if (!this.ctx || this.muted) return;
@@ -3263,7 +3342,7 @@ function renderAbilities() {
 }
 function renderWeapons() {
   const full = build.weapons.length >= MAX_WEAPONS;
-  $('secDesc').textContent = `Add up to ${MAX_WEAPONS} weapons to your build. Head and chest weapons fire with ${Keys.of('w1')} and ${Keys.of('w2')} and each has its own cooldown.` + ' Cannons and saws replace your forearms and your punches. Pick one to fit it on both arms, or two to fit one on each: the first goes on your left arm (J), the second on your right (K).' + (full ? ' To swap one, tap a chosen weapon to remove it first.' : '');
+  $('secDesc').textContent = `Add up to ${MAX_WEAPONS} weapons to your build. Head and mid section weapons fire with ${Keys.of('w1')} and ${Keys.of('w2')} and each has its own cooldown.` + ' Cannons, saws and the sniper rifle replace your forearms and your punches. Pick one to fit it on both arms, or two to fit one on each: the first goes on your left arm (J), the second on your right (K).' + (full ? ' To swap one, tap a chosen weapon to remove it first.' : '');
   const W = $('weights'); W.innerHTML = '';
   for (const grp of WEAPON_GROUPS) {
     const col = document.createElement('div'); col.className = 'wcol'; col.style.setProperty('--wc', grp.color);
@@ -3515,13 +3594,13 @@ $('keyReset').onclick = () => { Keys.reset(); keyListen = null; renderKeys(); if
 function renderHint() {
   let pad = false; try { pad = Input.usingPad; } catch (e) {}   // Input isn't set up yet on the first call
   if (pad) {
-    $('hint').innerHTML = '<span><kbd>L stick</kbd> move</span><span><kbd>R stick</kbd> aim</span><span><kbd>R2</kbd><kbd>L2</kbd> arms (both: double)</span><span><kbd>✕</kbd> jump</span><span><kbd>○</kbd> dodge</span><span><kbd>R1</kbd> block</span><span><kbd>□</kbd> kick</span><span><kbd>L1</kbd> ability</span><span><kbd>△</kbd><kbd>D-pad</kbd> weapons</span><span><kbd>R3</kbd> camera</span><span><kbd>Options</kbd> pause</span>';
-    try { if (Battle.renderer) $('aimChip').innerHTML = (Battle.aimMode ? 'Shoulder view' : 'Arena view') + '<kbd>R3</kbd>'; } catch (e) {}
+    $('hint').innerHTML = '<span><kbd>L stick</kbd> move</span><span><kbd>R stick</kbd> aim</span><span><kbd>L2</kbd><kbd>R2</kbd> arms (both: double, hold: charge)</span><span><kbd>□</kbd> block</span><span><kbd>R1</kbd> chest</span><span><kbd>△</kbd> head</span><span><kbd>✕</kbd> jump (again in air)</span><span><kbd>○</kbd> dash</span><span><kbd>L1</kbd> lock on</span><span><kbd>R3</kbd> ability</span><span><kbd>D-pad ↓</kbd> kick</span><span><kbd>L3</kbd> camera</span>';
+    try { if (Battle.renderer) $('aimChip').innerHTML = (Battle.aimMode ? 'Shoulder view' : 'Arena view') + '<kbd>L3</kbd>'; } catch (e) {}
     return;
   }
   const k = a => `<kbd>${Keys.of(a)}</kbd>`, m = Keys.map;
   const move = m.up === 'KeyW' && m.left === 'KeyA' && m.down === 'KeyS' && m.right === 'KeyD' ? '<kbd>WASD</kbd>' : k('up') + k('left') + k('down') + k('right');
-  $('hint').innerHTML = `<span>${move} move</span><span>mouse aim</span><span>click fire (hold both for double)</span><span>${k('jump')} jump</span><span>${k('dodge')} dodge</span><span>${k('block')} block</span><span>${k('kick')} kick</span><span>${k('ability')} ability</span><span>${k('w1')}${k('w2')} weapons</span><span>${k('armL')}${k('armR')} arms</span><span>${k('camera')} camera</span>`;
+  $('hint').innerHTML = `<span>${move} move</span><span>mouse aim</span><span>click fire (hold both for double)</span><span>${k('jump')} jump</span><span>${k('dodge')} dodge</span><span>${k('block')} block</span><span>${k('kick')} kick</span><span>${k('ability')} ability</span><span>${k('w1')}${k('w2')} weapons</span><span>${k('armL')}${k('armR')} arms</span><span>${k('camera')} camera</span>` + (((typeof build !== 'undefined' && build.weapons) || []).includes('sniper') ? `<span>${k('scope')} scope</span>` : '');
   try { if (Battle.renderer) $('aimChip').innerHTML = (Battle.aimMode ? 'Shoulder view' : 'Arena view') + '<kbd>' + Keys.of('camera') + '</kbd>'; } catch (e) {}   // Battle isn't set up yet on the first call
 }
 renderHint();
@@ -4132,14 +4211,14 @@ class Fighter {
     this.state = 'idle'; this.t = 0; this.knock.set(0, 0, 0); this.moveVel.set(0, 0, 0); this.vy = 0; this.air = false;
     this.dodgeCdT = 0; this.fortifyT = 0; this.buffer = null; this.invuln = false; this.attackId = 0; this.punchSide = 0;
     this.hitDone = false; this.blockHeld = false; this.flash = 0; this.speedNow = 0; this.stunDur = 0;
-    this.wcd = [0, 0, 0]; this.heat = 0; this.heatT = 0; this.overheat = false; this.abCd = 0; this.abOn = false; this.abDry = false; this.abFuel = this.ability ? this.ability.dur || 0 : 0; this.jetT = 0; this.empField = null; this.wpn = null; this.burnT = 0; this.burnDps = 0; this.burnBy = null; this.slowT = 0; this.wShieldT = 0; this.tickT = 0; this.shots = 0;
+    this.wcd = [0, 0, 0]; this.heat = 0; this.heatT = 0; this.overheat = false; this.abCd = 0; this.abOn = false; this.abDry = false; this.abFuel = this.ability ? this.ability.dur || 0 : 0; this.jetT = 0; this.empField = null; this.wpn = null; this.burnT = 0; this.burnDps = 0; this.burnBy = null; this.slowT = 0; this.wShieldT = 0; this.tickT = 0; this.shots = 0; this.rifleT = 0;
     this.rig.root.rotation.y = yaw; this.rig.shield.visible = false; this.rig.bubble.visible = false;
   }
   // part damage: how worn a part is, 0 (fresh) to 1 (wrecked once it has soaked its share of max health)
   worn(z) { return this.wear ? Math.min(1, this.wear[z] / (this.stats.hp * ZONE_SHARE[z])) : 0; }
   timing(kind) { if (kind === 'kick') return this.kick; const s = (this.slowT > 0 ? 1.3 : 1) * (1 + 0.3 * this.worn('arms')) / this.stats.atkSpd; return kind === 'light' ? { w: 0.15 * s, a: 0.08 * s, r: 0.22 * s } : { w: 0.48 * s, a: 0.1 * s, r: 0.42 * s }; }
   inWindup() { if (this.state === 'weapon') return this.t < this.wpn.w + 0.05; return (this.state === 'light' || this.state === 'heavy' || this.state === 'kick') && this.t < this.timing(this.state).w; }
-  startAttack(kind, side) { this.state = kind; this.t = 0; this.hitDone = false; this.attackId++; if (kind === 'light') this.punchSide = side === undefined ? this.punchSide ^ 1 : side; }
+  startAttack(kind, side) { this.state = kind; this.t = 0; this.hitDone = false; this.hitLanded = false; this.attackId++; if (kind === 'light') this.punchSide = side === undefined ? this.punchSide ^ 1 : side; }
   // attack with the fitted arm weapon instead of a punch: side 1 = left arm, 0 = right, -1 = both
   // with two different arm weapons, both buttons fire each arm's own weapon at once, a bit harder than alone (the right arm's runs as wpn2)
   useArm(side) {
@@ -4147,12 +4226,20 @@ class Fighter {
     const game = Battle, cannons = (side < 0 ? this.armW : [this.armW[side]]).filter(W => W.id === 'cannon').length;
     if (cannons && this.overheat) { if (this === game.p1 && !(this.heatNoteT > game.arenaT)) { game.popAt(this, 'OVERHEATED', 'note', 0.8); this.heatNoteT = (game.arenaT || 0) + 1.2; } return false; }
     if (cannons) { const owned = this.armW.filter(W => W.id === 'cannon').length; this.heat = Math.min(1, this.heat + HEAT.shot * cannons / owned * (0.55 + 0.45 * this.stats.cannonDmg)); this.heatT = HEAT.delay; if (this.heat >= 1) { this.overheat = true; game.burst(this.pos.clone().setY(this.pos.y + this.rig.height * 0.6), 0xb8bcc4, 16, 2.5); if (this === game.p1) game.popAt(this, 'OVERHEATED', 'note', 0.9); } }
+    // sniper rifle: one round between both rifles. While it reloads, that arm's button swings the rifle butt (a punch);
+    // with a rifle and another arm weapon, both buttons fire just the other weapon until the round is in
+    if (this.armW.some(W => W.id === 'sniper')) {
+      const two = this.armW.every(W => W.id === 'sniper'), wants = side < 0 || this.armW[side].id === 'sniper';
+      if (wants && this.rifleT > 0) { if (side >= 0 || two) return 'butt'; side = this.armW[0].id === 'sniper' ? 1 : 0; }
+      else if (side < 0 && two) side = this.punchSide ^ 1;
+    }
     if (side >= 0) this.punchSide = side;
     const [Wr, Wl] = this.armW, mixed = Wr !== Wl;
     this.state = 'weapon'; this.t = 0; this.hitDone = false; this.tickT = 0; this.shots = 0; this.attackId++; this.wpn2 = null;
     if (side >= 0) this.wpn = armVariant(this.armW[side], side);
     else if (!mixed) this.wpn = Wl;
     else { const up = W => Object.assign(W, { mult: W.mult * 1.2, kb: W.kb * 1.5, both: true }); this.wpn = up(armVariant(Wl, 1)); this.wpn2 = up(armVariant(Wr, 0)); this.s2 = { hitDone: false, tickT: 0, shots: 0 }; }
+    if (this.wpn.id === 'sniper' || (this.wpn2 && this.wpn2.id === 'sniper')) this.rifleT = SNIPER.reload * (1 + 0.3 * this.worn('arms'));
     return true;
   }
   abilityOff(empty) {
@@ -4173,8 +4260,19 @@ class Fighter {
     }
     if (this.armWpn && (a === 'light' || a === 'heavy' || a === 'left' || a === 'right')) {
       const side = a === 'heavy' ? -1 : a === 'left' ? 1 : a === 'right' ? 0 : (this.punchSide ^ 1);
-      if (!this.useArm(side)) return false;
+      const r = this.useArm(side);
+      if (r === 'butt') { this.startAttack('light', side >= 0 ? side : undefined); game.sfx('whoosh'); return true; }
+      if (!r) return false;
       game.sfx('whoosh'); return true;
+    }
+    // the charged double-arm attack (both triggers held): the arms' full double version, hitting harder and knocking further
+    if (a === 'charged') {
+      if (this.armWpn) {
+        if (!this.useArm(-1)) return false;
+        const up = W => Object.assign({}, W, { mult: W.mult * CHARGE.mult, kb: W.kb * CHARGE.kb, charged: true });
+        this.wpn = up(this.wpn); if (this.wpn2) this.wpn2 = up(this.wpn2);
+      } else { this.startAttack('heavy'); this.chargeId = this.attackId; }
+      game.chargeFx(this); return true;
     }
     if (a === 'light' || a === 'heavy' || a === 'kick') { this.startAttack(a); return true; }
     // punchSide 1 throws with the left arm, 0 with the right
@@ -4205,6 +4303,7 @@ class Fighter {
     this.fortifyT = Math.max(0, this.fortifyT - dt);
     this.flash = Math.max(0, this.flash - dt);
     for (let i = 0; i < 3; i++) this.wcd[i] = Math.max(0, this.wcd[i] - dt);
+    if (this.rifleT > 0 && (this.rifleT -= dt) <= 0) { this.rifleT = 0; SFX.reload(this === game.p1 ? 0.5 : 0.5 * game.vol(this.pos)); if (this === game.p1) game.popAt(this, 'LOADED', 'note', 0.5); }
     // cannons cool once they've been quiet a moment; an overheated pair vents faster but stays locked until fully cool
     this.heatT = Math.max(0, this.heatT - dt);
     if (this.heat > 0 && (this.overheat || this.heatT <= 0)) { this.heat = Math.max(0, this.heat - (this.overheat ? HEAT.ventCool : HEAT.cool) * dt); if (this.heat <= 0 && this.overheat) { this.overheat = false; if (this === game.p1) game.popAt(this, 'CANNONS COOLED', 'note', 0.8); } }
@@ -4214,6 +4313,17 @@ class Fighter {
     // a switched-on ability (jetpack, bubble) burns its fuel while on; pressing R again switches it off and keeps what is left.
     // While off the tank refills slowly (empty to full over the ability's cd); run it dry and it stays dead until it is back to half
     const AT = this.ability;
+    // jump again in the air: with a jetpack that lights (or cuts) the engines, otherwise it's one extra mid-air jump until you land
+    if (!this.air) this.airJumped = false;
+    else if (inp && inp.jump && this === game.p1 && !['ko', 'stun', 'dodge', 'special', 'victory'].includes(this.state)) {
+      const jetOk = AT && AT.kind === 'jet' && (this.abOn || !(this.abCd > 0 || this.abDry || (AT.toggle && this.abFuel <= 0.05) || (game.abilityLocked && game.abilityLocked())));
+      if (jetOk) inp = Object.assign({}, inp, { jump: false, ability: true });
+      else if (!this.airJumped) {
+        this.airJumped = true; inp = Object.assign({}, inp, { jump: false });
+        this.vy = Math.max(this.vy, Math.sqrt(2 * 26 * s.jump * 0.8 * (1 - 0.35 * this.worn('legs'))));
+        game.fovKick = Math.max(game.fovKick || 0, 2); game.sfx('jump'); game.burst(this.pos.clone(), 0xffffff, 10, 3);
+      }
+    }
     if (AT && AT.toggle && !this.abOn && this.abFuel < AT.dur) {
       this.abFuel = Math.min(AT.dur, this.abFuel + dt * AT.dur / AT.cd);
       if (this.abDry && this.abFuel >= AT.dur * 0.5) this.abDry = false;
@@ -4235,7 +4345,7 @@ class Fighter {
       } else this.autoT = 0;
     }
     if (inp) {
-      for (const a of ['dodge', 'special', 'ability', 'w1', 'w2', 'w3', 'heavy', 'kick', 'light', 'left', 'right']) if (inp[a]) { this.buffer = { a, t: 0.25 }; break; }
+      for (const a of ['dodge', 'special', 'ability', 'w1', 'w2', 'w3', 'charged', 'heavy', 'kick', 'light', 'left', 'right']) if (inp[a]) { this.buffer = { a, t: 0.25 }; break; }
       this.blockHeld = !!inp.block;
       // arm presses this close together count as pressing both buttons at once
       const armP = inp.left || inp.right; this.chordOk = armP && this.armT > 0; if (armP) this.armT = this.armWpn && this.armW[0].kind === 'proj' && this.armW[1].kind === 'proj' ? 0.06 : 0.12; // twin cannons need a tight window so fast alternating stays single shots
@@ -4259,7 +4369,7 @@ class Fighter {
     let mx = inp ? inp.mx : 0, mz = inp ? inp.mz : 0;
     const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
     const wish = new V3().addScaledVector(right, mx).addScaledVector(fwd, mz);
-    let speedMul = 0, turnRate = 12, steer = true;
+    let speedMul = 0, turnRate = 20, steer = true;
     this.t += dt;
     switch (this.state) {
       case 'idle': case 'block':
@@ -4271,8 +4381,10 @@ class Fighter {
         const tm = this.timing(this.state);
         // arm attacks never slow you down; only a kick (the bottom's attack) plants your feet
         speedMul = this.state === 'kick' ? (this.t < tm.w ? 0.2 : 0.05) : 1;
-        turnRate = this.t < tm.w ? 9 : 2;
-        if (!this.hitDone && this.t >= tm.w) { this.hitDone = true; game.melee(this, opp, this.state); }
+        turnRate = this.t < tm.w ? 16 : 7;
+        // the hit is checked every frame of the active window (w to w + a) until it connects, so a foe stepping in still gets hit
+        if (!this.hitDone && this.t >= tm.w) { this.hitDone = true; this.hitLanded = game.melee(this, opp, this.state, this.t >= tm.w + tm.a); }
+        else if (this.hitDone && !this.hitLanded && this.t < tm.w + tm.a + dt) this.hitLanded = game.melee(this, opp, this.state, this.t >= tm.w + tm.a);
         const arm = this.buffer && (this.buffer.a === 'left' ? 1 : this.buffer.a === 'right' ? 0 : -1);
         // the other arm's button during a punch's wind-up turns it into the double-arm smash, so pressing both a few frames apart still counts
         if (this.state === 'light' && !this.hitDone && this.buffer && (this.buffer.a === 'heavy' || (arm >= 0 && arm !== this.punchSide && this.chordOk))) { this.buffer = null; this.startAttack('heavy'); }
@@ -4282,7 +4394,7 @@ class Fighter {
       }
       case 'weapon': {
         const W = this.wpn;
-        speedMul = 1; turnRate = W.kind === 'beam' || W.kind === 'cone' || W.kind === 'proj' ? 3.5 : 8; // aiming is slow while you fire
+        speedMul = 1; turnRate = W.kind === 'beam' || W.kind === 'cone' ? 4.5 : W.kind === 'proj' ? 10 : 14; // beams still sweep slowly; shots and blades track
         game.weaponStep(this, opp, dt);
         if (W.side !== undefined && !W.both && this.state === 'weapon' && this.buffer) {
           // one arm's weapon works like a punch: the other button in the wind-up upgrades to both arms, a press during the follow-through chains the next
@@ -4296,7 +4408,7 @@ class Fighter {
         break;
       }
       case 'dodge':
-        steer = false; turnRate = 6;
+        steer = false; turnRate = 12;
         this.moveVel.copy(this.dodgeDir).multiplyScalar(s.dodgeSpeed * (1 - (this.t / 0.3) * 0.6) * (1 - 0.25 * this.worn('legs')));
         this.invuln = this.t < 0.22;
         if (this.t >= 0.3) { this.state = 'idle'; this.invuln = false; }
@@ -4305,7 +4417,7 @@ class Fighter {
       case 'special': this.updateSpecial(dt, opp, dist, fwd, game); if (this.special.id === 'blink') steer = false; break;
       case 'ko': case 'victory': turnRate = this.state === 'victory' ? 3 : 0; break;
     }
-    if (steer) this.moveVel.lerp(wish.multiplyScalar(s.runSpeed * speedMul * (this.slowT > 0 ? 0.6 : 1) * (1 - 0.35 * this.worn('legs'))), 1 - Math.exp(-14 * dt));
+    if (steer) this.moveVel.lerp(wish.multiplyScalar(s.runSpeed * speedMul * (this === game.p1 && game.scoped ? 0.5 : 1) * (this.slowT > 0 ? 0.6 : 1) * (1 - 0.35 * this.worn('legs'))), 1 - Math.exp(-MOVE_RESP * dt));
     const dy = wrapAngle(lockYaw - this.yaw), mt = turnRate * dt;
     this.yaw += clamp(dy, -mt, mt);
     this.rig.root.rotation.y = this.yaw;
@@ -4435,7 +4547,7 @@ class AIController {
         if (ready.length) inp['w' + (pick(ready)[1] + 1)] = true;
       }
       // hand cannons shoot from range like punches that reach
-      if (me.armW && me.armW.some(W => W.kind === 'proj') && !inp.special && opp.state !== 'ko' && dist > range && dist < 14 && clear && Math.random() < L.aggro * 0.5) inp.light = true;
+      if (me.armW && me.armW.some(W => W.kind === 'proj') && !(me.rifleT > 0 && me.armW.every(W => W.id === 'sniper')) && !inp.special && opp.state !== 'ko' && dist > range && dist < (me.armW.some(W => W.id === 'sniper') ? 40 : 14) && clear && Math.random() < L.aggro * 0.5) inp.light = true;
       if (dist > range + 0.4) { this.mz = 1; this.mx = this.strafe * rand(0, 0.5); }
       else if (dist < range * 0.55) { this.mz = -0.7; this.mx = this.strafe * 0.5; }
       else {
@@ -4493,24 +4605,30 @@ class LabAI {
 
 /* ---------- input ---------- */
 /* ---------- PS5 / any standard gamepad ----------
-   Buttons use the browser's standard layout (DualSense names): left stick moves, right stick moves the aim reticle (it
-   drifts back onto the opponent when you let go), R2 right arm, L2 left arm, both triggers the double shot, R1 block,
-   Cross jump, Circle dodge, Square kick, L1 ability, Triangle weapon 1, D-pad up/down weapons 2 and 3, R3 camera, Options pause */
-const PAD = { jump: 'pad0', dodge: 'pad1', kick: 'pad2', ability: 'pad4', w1: 'pad3', block: 'pad5', armL: 'pad6', armR: 'pad7', camera: 'pad11', pause: 'pad9', w2: 'pad12', w3: 'pad13' };
+   Buttons use the browser's standard layout (DualSense names), Sam's layout: left stick moves, right stick aims, L2 left arm,
+   R2 right arm, tap both triggers for the quick double-arm attack, hold both to charge the powerful double, Square block (hold),
+   R1 chest and shoulder weapons, Triangle head weapons, Cross jump (again in the air: double jump, or the jetpack if you have one),
+   L1 lock on (opponent within 10 m), Circle dash, L3 camera, R3 or D-pad up ability, D-pad down kick, Options pause */
+const PAD = { jump: 'pad0', dodge: 'pad1', block: 'pad2', head: 'pad3', lock: 'pad4', chest: 'pad5', pause: 'pad9', camera: 'pad10', ability: 'pad11', ability2: 'pad12', kick: 'pad13', scope: 'pad15' };
+// both triggers held this long turns the quick double into the charged one; it hits CHARGE.mult harder with CHARGE.kb more knockback
+const CHARGE = { t: 0.5, mult: 1.9, kb: 1.6 };
+const LOCK = { range: 10, keep: 16 };   // lock on within 10 m; the lock lets go if they get more than 16 m away
 const Input = {
   held: new Set(), pressed: new Set(), touchMove: { x: 0, y: 0 }, touchHeld: new Set(),
-  padMove: { x: 0, y: 0 }, padDown: [], usingPad: false, aimIdle: 9,
+  padMove: { x: 0, y: 0 }, padDown: [], usingPad: false, locked: false, trg: { mode: 'idle', t: 0, first: 0 },
   // read the first connected gamepad once a frame: its buttons become 'padN' codes in held/pressed like keys, its sticks drive movement and aim
   poll(dt) {
     const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [], g = pads.find(q => q.mapping === 'standard') || pads[0];
     this.padMove.x = this.padMove.y = 0;
+    if (!Battle.active) this.locked = false;
     if (!g) { if (this.usingPad) this.setPad(false); return; }
     let any = false;
     g.buttons.forEach((b, i) => {
       const on = b.pressed || b.value > 0.35, was = this.padDown[i];
-      if (on && !was) { this.pressed.add('pad' + i); any = true; } if (on) this.held.add('pad' + i); else this.held.delete('pad' + i);
+      if (on && !was) { if (i !== 6 && i !== 7) this.pressed.add('pad' + i); any = true; } if (on && i !== 6 && i !== 7) this.held.add('pad' + i); else this.held.delete('pad' + i);
       this.padDown[i] = on;
     });
+    this.triggers(dt);
     const dz = v => Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82, ax = g.axes;
     const lx = dz(ax[0] || 0), ly = dz(ax[1] || 0), rx = dz(ax[2] || 0), ry = dz(ax[3] || 0);
     if (lx || ly) { const m = Math.min(1, Math.hypot(lx, ly)), a = Math.atan2(lx, -ly); this.padMove.x = Math.sin(a) * m; this.padMove.y = Math.cos(a) * m; any = true; }
@@ -4518,14 +4636,50 @@ const Input = {
     if (!this.usingPad || !Battle.active) return;
     if (this.pressed.has(PAD.pause)) { this.pressed.delete(PAD.pause); Battle.togglePause(); }
     if (this.pressed.has(PAD.camera)) { this.pressed.delete(PAD.camera); Battle.setAimMode(!Battle.aimMode); }
-    // aim: the right stick pushes the reticle round the screen; let go and it slides back onto the opponent's chest
+    if (this.pressed.has(PAD.lock)) { this.pressed.delete(PAD.lock); if (!Battle.paused) this.toggleLock(); }
+    if (this.pressed.has(PAD.scope)) { this.pressed.delete(PAD.scope); Battle.toggleScope(); }
+    const me = Battle.p1, foe = Battle.p2, gap = me && foe ? Math.hypot(foe.pos.x - me.pos.x, foe.pos.z - me.pos.z) : 0;
+    if (this.locked && (!foe || foe.state === 'ko' || me.state === 'ko' || gap > LOCK.keep)) { this.locked = false; if (me && foe && gap > LOCK.keep) Battle.popAt(me, 'LOCK LOST', 'note', 0.8); }
+    // aim: locked on, the reticle sticks to the opponent's chest; otherwise the right stick pushes it round the screen and it stays where you leave it
     const N = Battle.mouseNDC || (Battle.mouseNDC = new THREE.Vector2());
-    if (rx || ry) { this.aimIdle = 0; N.x = clamp(N.x + rx * dt * 1.5, -0.95, 0.95); N.y = clamp(N.y - ry * dt * 1.5, -0.9, 0.9); }
-    else { this.aimIdle += dt; if (this.aimIdle > 0.6 && Battle.p2 && Battle.cam) { const v = aimPt(Battle.p2).project(Battle.cam); if (v.z < 1) N.lerp(new THREE.Vector2(clamp(v.x, -0.95, 0.95), clamp(v.y, -0.9, 0.9)), 1 - Math.exp(-6 * dt)); } }
+    if (this.locked && Battle.scoped) this.locked = false;
+    const sp = Battle.scoped ? 0.55 : 1.5;
+    if (this.locked && Battle.cam) { const v = aimPt(foe).project(Battle.cam); if (v.z < 1) N.lerp(new THREE.Vector2(clamp(v.x, -0.95, 0.95), clamp(v.y, -0.9, 0.9)), 1 - Math.exp(-16 * dt)); }
+    else if (rx || ry) { N.x = clamp(N.x + rx * dt * sp, -0.95, 0.95); N.y = clamp(N.y - ry * dt * sp, -0.9, 0.9); }
     Battle.mouseIn = true;
-    const R = $('reticle'); R.style.left = ((N.x + 1) / 2 * innerWidth) + 'px'; R.style.top = ((1 - N.y) / 2 * innerHeight) + 'px';
+    const R = $('reticle'); R.style.left = ((N.x + 1) / 2 * innerWidth) + 'px'; R.style.top = ((1 - N.y) / 2 * innerHeight) + 'px'; R.classList.toggle('lock', this.locked);
   },
-  setPad(on) { this.usingPad = on; if (typeof renderHint === 'function') renderHint(); },
+  // L1: lock on to the opponent if they are within LOCK.range, or let go of the lock
+  toggleLock() {
+    const me = Battle.p1, foe = Battle.p2; if (!me || !foe) return;
+    if (this.locked) { this.locked = false; Battle.popAt(me, 'LOCK OFF', 'note', 0.6); return; }
+    const d = Math.hypot(foe.pos.x - me.pos.x, foe.pos.z - me.pos.z);
+    if (foe.state === 'ko') return;
+    if (d <= LOCK.range) { this.locked = true; Battle.popAt(foe, 'LOCKED ON', 'note', 0.8); this.rumble(0.15, 0.3, 60); }
+    else Battle.popAt(me, 'TOO FAR TO LOCK · ' + Math.round(d) + ' m', 'note', 0.9);
+  },
+  // the triggers: one trigger fires that arm (hold it to keep firing). Both together are the double-arm attack, fired when you
+  // let go: a quick tap gives the quick double, held for CHARGE.t it charges up into the powerful double. A lone trigger waits a
+  // few frames before firing so pressing both a hair apart still counts as both
+  triggers(dt) {
+    const T = this.trg, L = !!this.padDown[6], R = !!this.padDown[7], h = this.held;
+    h.delete('padHL'); h.delete('padHR'); this.charge = 0;
+    if (T.mode === 'idle') { if (L || R) { T.mode = L && R ? 'both' : 'wait'; T.t = 0; T.first = L ? 6 : 7; T.ready = false; } }
+    else if (T.mode === 'wait') {
+      T.t += dt;
+      if (L && R) { T.mode = 'both'; T.t = 0; T.ready = false; }
+      else if (T.t >= 0.07 || !(L || R)) { this.pressed.add(T.first === 6 ? 'padL' : 'padR'); T.mode = 'one'; }
+    } else if (T.mode === 'one') {
+      if (L && R) { T.mode = 'both'; T.t = 0; T.ready = false; }
+      else if (!L && !R) T.mode = 'idle';
+    } else if (T.mode === 'both') {
+      T.t += dt; this.charge = Math.min(1, T.t / CHARGE.t);
+      if (!T.ready && T.t >= CHARGE.t) { T.ready = true; this.rumble(0.5, 0.7, 120); if (Battle.active && Battle.p1) Battle.popAt(Battle.p1, 'CHARGED', 'crit', 0.6); }
+      if (!L || !R) { this.pressed.add(T.ready ? 'padChg' : 'padDbl'); T.mode = 'done'; this.charge = 0; }
+    } else if (T.mode === 'done' && !L && !R) T.mode = 'idle';
+    if (T.mode === 'one') { if (L) h.add('padHL'); if (R) h.add('padHR'); }
+  },
+  setPad(on) { const was = this.usingPad; this.usingPad = on; if (!on) { this.locked = false; $('reticle').classList.remove('lock'); } if (typeof renderHint === 'function') renderHint(); if (was !== on && Battle.p1) Battle.labelTiles(); },
   rumble(strong, weak, ms) {
     if (!this.usingPad) return;
     try { const g = [...navigator.getGamepads()].find(Boolean), A = g && g.vibrationActuator; if (A && A.playEffect) A.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }); } catch (e) {}
@@ -4542,19 +4696,23 @@ const Input = {
     // each arm has its own button; pressing one while the other is held (or both at once) is the double-arm smash
     // the arm keys fire one arm each. The left mouse button alternates arms (hold it to keep firing), the right button fires the
     // right arm, and both mouse buttons together (or J and K) give the double-arm attack
-    const pl = p.has(k.armL) || p.has('t-left') || p.has(PAD.armL), pr = p.has(k.armR) || p.has('mouse2') || p.has('t-right') || p.has(PAD.armR), pa = p.has('mouse0');
-    const hl = h.has(k.armL) || t.has('left') || h.has(PAD.armL), hr = h.has(k.armR) || h.has('mouse2') || t.has('right') || h.has(PAD.armR), ha = h.has('mouse0');
-    const both = (pl && (pr || hr)) || (pr && (hl || ha)) || (pa && (pr || hr));
+    const pl = p.has(k.armL) || p.has('t-left') || p.has('padL'), pr = p.has(k.armR) || p.has('mouse2') || p.has('t-right') || p.has('padR'), pa = p.has('mouse0');
+    const hl = h.has(k.armL) || t.has('left') || h.has('padHL'), hr = h.has(k.armR) || h.has('mouse2') || t.has('right') || h.has('padHR'), ha = h.has('mouse0');
+    const charged = p.has('padChg'), both = !charged && ((pl && (pr || hr)) || (pr && (hl || ha)) || (pa && (pr || hr)) || p.has('padDbl'));
+    // controller: Triangle fires a head weapon and R1 a chest / shoulder one (the first of that kind that is ready)
+    const ws = (Battle.p1 && Battle.p1.weapons) || [], cd = (Battle.p1 && Battle.p1.wcd) || [];
+    const slotW = slot => { const ids = ws.map((W, i) => W.slot === slot ? i : -1).filter(i => i >= 0); return ids.length ? (ids.find(i => !(cd[i] > 0)) ?? ids[0]) + 1 : 0; };
+    const pw = (p.has(PAD.head) ? [slotW('head')] : []).concat(p.has(PAD.chest) ? [slotW('chest')] : []);
     return {
       holdL: hl, holdR: hr && !ha, holdAlt: ha && !hr,
       mx, mz,
-      heavy: both, left: pl && !both, right: pr && !both, light: pa && !both,
+      heavy: both, charged, left: pl && !both && !charged, right: pr && !both && !charged, light: pa && !both && !charged,
       kick: p.has(k.kick) || p.has('t-kick') || p.has(PAD.kick),
-      w1: p.has(k.w1) || p.has(fr('Numpad1')) || p.has('t-w1') || p.has(PAD.w1), w2: p.has(k.w2) || p.has(fr('Numpad2')) || p.has('t-w2') || p.has(PAD.w2), w3: p.has(k.w3) || p.has(fr('Numpad3')) || p.has('t-w3') || p.has(PAD.w3),
+      w1: p.has(k.w1) || p.has(fr('Numpad1')) || p.has('t-w1') || pw.includes(1), w2: p.has(k.w2) || p.has(fr('Numpad2')) || p.has('t-w2') || pw.includes(2), w3: p.has(k.w3) || p.has(fr('Numpad3')) || p.has('t-w3') || pw.includes(3),
       dodge: p.has(k.dodge) || p.has('t-dodge') || p.has(PAD.dodge),
       jump: p.has(k.jump) || p.has('t-jump') || p.has(PAD.jump),
       special: false, // parts no longer come with special moves
-      ability: p.has(k.ability) || p.has('t-ability') || p.has(PAD.ability),
+      ability: p.has(k.ability) || p.has('t-ability') || p.has(PAD.ability) || p.has(PAD.ability2),
       block: h.has(k.block) || h.has('mouse1') || this.touchHeld.has('block') || h.has(PAD.block),
     };
   },
@@ -4563,6 +4721,7 @@ addEventListener('keydown', e => {
   if (!Battle.active) return;
   if (e.code === 'Escape') { Battle.togglePause(); return; }
   if (e.code === Keys.map.camera) { if (!e.repeat) Battle.setAimMode(!Battle.aimMode); e.preventDefault(); return; }
+  if (e.code === Keys.map.scope) { if (!e.repeat) Battle.toggleScope(); e.preventDefault(); return; }
   if (!e.ctrlKey && !e.metaKey && (Keys.used(e.code) || ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code))) e.preventDefault();
   if (!e.repeat) Input.pressed.add(e.code);
   Input.held.add(e.code); if (Input.usingPad) Input.setPad(false);
@@ -4956,6 +5115,7 @@ const Battle = {
     this.setArena(arenaId);
     $('builder').hidden = true; $('arenas').hidden = true; $('battle').hidden = false; this.onResize();
     this.active = true; this.paused = false; $('overlay').hidden = true;
+    try { renderHint(); } catch (e) {}
     this.clearWeapons();
     for (const f of [this.p1, this.p2]) if (f) { this.scene.remove(f.rig.root); disposeObj(f.rig.root); f.trails.forEach(t => t.dispose()); if (f.fx) { for (const m of [...f.fx.beams, f.fx.cone, f.fx.bolt]) { this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); } } }
     this.enemyBuild = oppBuild; this.lab = testLab; this.labLog = []; this.labTotal = 0;
@@ -4975,6 +5135,7 @@ const Battle = {
     $('p1W').innerHTML = this.p1.weapons.map((W, i) => tile('ws' + i, W, WEAPON_ICON[W.id] || '', i + 1)).join('')
       + (this.p1.armW ? [...new Set([...this.p1.armW].reverse())].map(W => tile('wsArm-' + W.id, W, WEAPON_ICON[W.id] || '', weaponKey(this.p1.build.weapons, W.id))).join('') : '')
       + (AB ? tile('wsA', AB, ABILITY_ICON[AB.id] || '', Keys.of('ability')) : '');
+    this.labelTiles();
     $('wbtns').innerHTML = this.p1.weapons.map((W, i) => `<button type="button" data-w="${i + 1}">${W.name}<i></i></button>`).join('') + (AB ? `<button type="button" data-w="A" id="wbA">${AB.name}<i></i></button>` : '');
     for (const b of $('wbtns').children) b.addEventListener('pointerdown', e => { e.preventDefault(); Input.pressed.add(b.dataset.w === 'A' ? 't-ability' : 't-w' + b.dataset.w); });
     $('p2Name').innerHTML = this.lab ? `<small>TEST DUMMY</small>${buildName(this.enemyBuild)}` : `<small>CPU · ${difficulty.toUpperCase()}</small>${buildName(this.enemyBuild)}`;
@@ -5039,7 +5200,7 @@ const Battle = {
     actions.forEach(([label, fn, primary], i) => { const b = document.createElement('button'); b.type = 'button'; b.id = 'ov-' + i; b.className = primary ? 'btn btn-go' : 'btn'; b.textContent = label; b.onclick = fn; A.appendChild(b); });
     $('overlay').hidden = false; setTimeout(() => A.firstChild && A.firstChild.focus(), 30);
   },
-  exit() { this.stopLoops(); this.active = false; $('battle').hidden = true; $('builder').hidden = false; $('overlay').hidden = true; Preview.resize(); },
+  exit() { this.setScope(false); this.stopLoops(); this.active = false; $('battle').hidden = true; $('builder').hidden = false; $('overlay').hidden = true; Preview.resize(); },
   toArenas() { this.exit(); showArenas(); },
   updatePips() {
     [...$('p1Pips').children].forEach((p, i) => p.classList.toggle('on', this.wins[0] > i));
@@ -5047,16 +5208,19 @@ const Battle = {
   },
   /* --- combat resolution --- */
   facing(a, b) { const fx = Math.sin(a.yaw), fz = Math.cos(a.yaw); const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z; const l = Math.hypot(dx, dz) || 1; return (fx * dx + fz * dz) / l; },
-  melee(att, def, kind) {
+  // returns true once the swing is resolved (it hit, or it was the window's last frame and missed)
+  melee(att, def, kind, last = true) {
     const d = Math.hypot(def.pos.x - att.pos.x, def.pos.z - att.pos.z);
-    if (Math.abs(def.pos.y - att.pos.y) > 1.0) { this.sfx('whoosh'); return; }
+    if (Math.abs(def.pos.y - att.pos.y) > 1.0) { if (last) this.sfx('whoosh'); return last; }
     if (kind === 'kick') {
       const K = att.kick;
-      if (d > att.stats.reach + K.reach + def.radius || this.facing(att, def) < K.arc) { this.sfx('whoosh'); return; }
-      this.applyHit(att, def, { mult: K.mult, kb: K.kb, stun: K.stun, stop: 0.08, zone: 'legs' }); return;
+      if (d > att.stats.reach + K.reach + def.radius || this.facing(att, def) < K.arc) { if (last) this.sfx('whoosh'); return last; }
+      this.applyHit(att, def, { mult: K.mult, kb: K.kb, stun: K.stun, stop: 0.08, zone: 'legs' }); return true;
     }
-    if (d > att.stats.reach + def.radius || this.facing(att, def) < 0.42) { if (kind === 'heavy') this.sfx('whoosh'); return; }
-    this.applyHit(att, def, kind === 'light' ? { mult: 1, kb: 4.5, stun: 0.3, stop: 0.05 } : { mult: 2.3 * att.stats.heavyMul, kb: 11, stun: 0.55, guardBreak: true, stop: 0.1, heavy: true });
+    if (d > att.stats.reach + def.radius || this.facing(att, def) < 0.42) { if (kind === 'heavy' && last) this.sfx('whoosh'); return last; }
+    const ch = kind === 'heavy' && att.chargeId === att.attackId;   // the charged double punch
+    this.applyHit(att, def, kind === 'light' ? { mult: 1, kb: 4.5, stun: 0.3, stop: 0.05 } : { mult: 2.3 * att.stats.heavyMul * (ch ? CHARGE.mult : 1), kb: 11 * (ch ? CHARGE.kb : 1), stun: ch ? 0.8 : 0.55, guardBreak: true, stop: ch ? 0.14 : 0.1, heavy: true });
+    return true;
   },
   specialHit(att, def) {
     const d = Math.hypot(def.pos.x - att.pos.x, def.pos.z - att.pos.z);
@@ -5082,6 +5246,7 @@ const Battle = {
     // which part it lands on: head shots hurt most, and a worn part takes more; worn arms hit weaker, a worn head crits less
     const zone = this.zoneOf(att, def, o, hg);
     dmg *= ZONE_DMG[zone] * (1 + 0.4 * def.worn(zone)) * (1 - 0.3 * att.worn('arms'));
+    if (o.headMul && zone === 'head') dmg *= o.headMul;   // sniper head shots
     const crit = Math.random() < Math.max(0.02, att.stats.acc - 0.45) * (1 - 0.6 * att.worn('head')); if (crit) dmg *= 1.5;
     if (o.wid && att === this.p1 && this.wBonus) dmg *= 1 + (this.wBonus[o.wid] || 0);   // weapon level
     // weapons used to slip past most defense, so they carry a bigger multiplier now that armor applies to everything
@@ -5163,7 +5328,7 @@ const Battle = {
   },
   mountPoints(f, W) {
     const m = f.rig.mount, a = m.arms || {};
-    return { laser: m.eyes, tractor: m.tractor && [m.tractor], reactor: m.chest && [m.chest], tesla: m.crown && [m.crown], rockets: m.rockets, cannon: a.cannon }[W.id] || null;
+    return { laser: m.eyes, tractor: m.tractor && [m.tractor], reactor: m.chest && [m.chest], tesla: m.crown && [m.crown], rockets: m.rockets, cannon: a.cannon, sniper: a.sniper }[W.id] || null;
   },
   originOf(f, W, i) {
     f.rig.root.updateMatrixWorld();
@@ -5254,7 +5419,8 @@ const Battle = {
     const rk = new THREE.CylinderGeometry(0.035, 0.045, 0.24, 8); rk.rotateX(Math.PI / 2);
     const hk = new THREE.ConeGeometry(0.07, 0.16, 6); hk.rotateX(Math.PI / 2);
     const bl = new THREE.SphereGeometry(0.04, 8, 6); bl.scale(1, 1, 3.2);
-    return (this._pg = { rocket: rk, frost: new THREE.IcosahedronGeometry(0.13, 0), shell: new THREE.SphereGeometry(0.1, 12, 8), bullet: bl, hook: hk });
+    const sl = new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6); sl.rotateX(Math.PI / 2);
+    return (this._pg = { rocket: rk, frost: new THREE.IcosahedronGeometry(0.13, 0), shell: new THREE.SphereGeometry(0.1, 12, 8), bullet: bl, hook: hk, slug: sl });
   },
   spawnProj(f, opp, W, i) {
     // shots leave along the way the shooter is facing (not straight at the opponent), pitched to reach chest height at the
@@ -5262,17 +5428,17 @@ const Battle = {
     const o = this.originOf(f, W, i), tgt = aimPt(opp), h = new V3(Math.sin(f.yaw), 0, Math.cos(f.yaw));
     const range = Math.max(1, Math.hypot(tgt.x - f.pos.x, tgt.z - f.pos.z));
     // your hand cannons fire at the mouse pointer (when it is over the arena); everything else fires straight ahead
-    const mouse = f === this.p1 && W.id === 'cannon' ? this.mouseAimPoint(f) : null;
+    const mouse = f === this.p1 && (W.id === 'cannon' || W.id === 'sniper') ? this.mouseAimPoint(f) : null;
     const aim = mouse || new V3(f.pos.x, tgt.y, f.pos.z).addScaledVector(h, range);
     const dir = aim.sub(o).normalize(); // both arms converge on the point straight ahead at the opponent's range
     // lower accuracy throws shots a little off line
-    const miss = ((1 - f.stats.acc) * 0.18 + f.worn('head') * 0.08) * rand(-1, 1); dir.applyAxisAngle(new V3(0, 1, 0), miss);
+    const miss = ((1 - f.stats.acc) * 0.18 + f.worn('head') * 0.08) * rand(-1, 1) * (W.proj === 'slug' ? (this.scoped && f === this.p1 ? 0.04 : 0.15) : 1); dir.applyAxisAngle(new V3(0, 1, 0), miss);
     const cannon = W.proj === 'shell' && W.slot === 'arms', vel = dir.clone().multiplyScalar(W.speed * (cannon ? f.stats.cannonSpd : 1));
     if (W.proj === 'rocket') { const side = new V3(-dir.z, 0, dir.x); vel.multiplyScalar(0.55).addScaledVector(side, (i % 2 ? 1 : -1) * rand(2, 4)).add(new V3(0, rand(3, 5), 0)); }
     if (W.proj === 'bullet') { vel.x += rand(-0.6, 0.6); vel.y += rand(-0.3, 0.3); }
-    const mat = W.proj === 'rocket' ? stdMat(0xd80c0c, { metalness: 0.35, roughness: 0.28 }) : new THREE.MeshBasicMaterial({ color: new THREE.Color(W.color).convertSRGBToLinear() });
+    const mat = W.proj === 'rocket' ? stdMat(0xd80c0c, { metalness: 0.35, roughness: 0.28 }) : new THREE.MeshBasicMaterial({ color: new THREE.Color(W.color).convertSRGBToLinear().multiplyScalar(W.proj === 'slug' ? 4 : 1) });
     const m = new THREE.Mesh(this.projGeo()[W.proj], mat); m.position.copy(o); this.scene.add(m);
-    if (W.proj !== 'bullet') { const h = halo(m, new THREE.Color(W.color), 0, 0, W.proj === 'rocket' ? -0.14 : 0, W.proj === 'shell' ? 0.6 : 0.45, 0.9); h.castShadow = false; }
+    if (W.proj !== 'bullet' && W.proj !== 'slug') { const h = halo(m, new THREE.Color(W.color), 0, 0, W.proj === 'rocket' ? -0.14 : 0, W.proj === 'shell' ? 0.6 : 0.45, 0.9); h.castShadow = false; }
     const P = { W, owner: f, target: opp, pos: o.clone(), vel, life: W.proj === 'rocket' ? 2.6 : W.proj === 'shell' ? 12 : (W.range || 18) / W.speed + 0.2, m, from: o.clone() };
     // cannon shells have no range limit, they fly until they hit something; instead each one drifts slowly to one side,
     // which barely shows up close but throws long shots off target (less drift with better accuracy)
@@ -5282,6 +5448,13 @@ const Battle = {
     this.flash(o, W.color, W.proj === 'bullet' ? 0.35 : 0.7);
     // hand cannons boom: one shot per arm press, and a single deeper boom for the charged double blast
     if (W.proj === 'shell') { if (W.side !== undefined || i === 0) SFX.cannon(W.side === undefined && W.count > 1, f.stats.cannonDmg || 1); }
+    else if (W.proj === 'slug') {
+      // the rifle: a sharp crack, a muzzle flash, and heavy recoil that shoves the shooter back and kicks the view up
+      SFX.sniper(f === this.p1 ? 1 : this.vol(f.pos)); this.flash(o, 0xffd9a0, 1.6); this.burst(o, 0xffd9a0, 8, 6);
+      P.start = o.clone(); P.life = 1.2;
+      f.knock.addScaledVector(new V3(dir.x, 0, dir.z).normalize(), -SNIPER.push * (1 - f.stats.kbRes * 0.5));
+      if (f === this.p1) { this.shake = Math.max(this.shake, 0.55); this.fovKick = Math.max(this.fovKick || 0, 4); this.scopeKick = (this.scopeKick || 0) + SNIPER.kick; Input.rumble(0.9, 0.7, 200); }
+    }
     else this.sfx('whoosh');
   },
   killProj(i) {
@@ -5293,6 +5466,7 @@ const Battle = {
     if (!this.projs) return;
     for (let i = this.projs.length - 1; i >= 0; i--) {
       const P = this.projs[i], T = P.target, W = P.W;
+      if (W.proj === 'slug') { this.slugStep(i, dt); continue; }
       P.life -= dt;
       if (P.drift) P.vel.addScaledVector(P.drift, dt);
       if (W.homing && T.state !== 'ko') { const want = aimPt(T).sub(P.pos).normalize().multiplyScalar(W.speed); P.vel.lerp(want, 1 - Math.exp(-W.homing * dt)); }
@@ -5315,8 +5489,41 @@ const Battle = {
       if (P.life <= 0 || P.pos.y < 0 || !World.inBounds(P.pos.x, P.pos.z, -1) || (World.arena.roof && P.pos.y > World.arena.roof)) { if (P.pos.y < 0.1) this.burst(P.pos, W.color, 5, 3); else if (W.proj === 'shell' && P.life > 0) { this.burst(P.pos, W.color, 9, 4); this.flash(P.pos, W.color, 0.6); } this.killProj(i); }
     }
   },
+  // a rifle round travels about 2 m a frame, so it is checked every 25 cm along the way against cover, the target and the floor
+  slugStep(i, dt) {
+    const P = this.projs[i], T = P.target, W = P.W, n = Math.max(1, Math.ceil(P.vel.length() * dt / 0.25)), h = dt / n;
+    P.life -= dt;
+    for (let k = 0; k < n; k++) {
+      P.pos.addScaledVector(P.vel, h);
+      if ((World.solids.length && World.solidAt(P.pos.x, P.pos.y, P.pos.z)) || P.pos.y < 0) {
+        this.burst(P.pos, 0xffd9a0, 8, 4); this.flash(P.pos, 0xffd9a0, 0.5); SFX.play('boom', 0.15 * this.vol(P.pos), 1.6); this.tracer(P); this.killProj(i); return;
+      }
+      const hd = Math.hypot(T.pos.x - P.pos.x, T.pos.z - P.pos.z);
+      if (hd < T.radius + 0.12 && P.pos.y > T.pos.y + 0.05 && P.pos.y < T.pos.y + T.rig.height + 0.12 && T.state !== 'ko' && !T.invuln) {
+        if (this.shielded(T)) { this.burst(P.pos, 0xff3dd8, 8, 4); this.tracer(P); this.killProj(i); return; }
+        // full damage from range, less up close
+        const d = P.pos.distanceTo(P.start), far = clamp((d - SNIPER.near) / (SNIPER.full - SNIPER.near), 0, 1), mult = W.mult * (SNIPER.nearMul + (1 - SNIPER.nearMul) * far);
+        this.applyHit(P.owner, T, { wid: W.id, at: P.pos.clone(), weapon: true, mult, headMul: W.headMul, kb: W.kb, stun: W.stun || 0, stop: 0.1, heavy: true, color: 0xffd9a0 });
+        this.burst(P.pos, 0xffd9a0, 14, 6); this.tracer(P); this.killProj(i); return;
+      }
+    }
+    P.m.position.copy(P.pos); P.m.lookAt(P.pos.clone().add(P.vel));
+    if (P.life <= 0 || !World.inBounds(P.pos.x, P.pos.z, -1) || (World.arena.roof && P.pos.y > World.arena.roof)) { this.tracer(P); this.killProj(i); }
+  },
+  // the rifle round's trail: a thin bright line from the muzzle to where it stopped, fading out quickly
+  tracer(P) {
+    const a = P.start || P.from, b = P.pos, len = a.distanceTo(b); if (len < 0.2) return;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, len, 5, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff1c2).multiplyScalar(3), transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    m.geometry.rotateX(Math.PI / 2); m.position.lerpVectors(a, b, 0.5); m.lookAt(b); m.frustumCulled = false; this.scene.add(m);
+    (this.tracers = this.tracers || []).push({ m, t: 0 });
+  },
+  stepTracers(dt) {
+    if (!this.tracers) return;
+    for (let i = this.tracers.length - 1; i >= 0; i--) { const q = this.tracers[i]; q.t += dt; q.m.material.opacity = Math.max(0, 0.9 - q.t * 3); if (q.t > 0.3) { this.scene.remove(q.m); q.m.geometry.dispose(); q.m.material.dispose(); this.tracers.splice(i, 1); } }
+  },
   clearWeapons() {
     if (this.projs) while (this.projs.length) this.killProj(this.projs.length - 1);
+    this.stepTracers(1);
     for (const f of [this.p1, this.p2]) if (f && f.fx) { for (const b of f.fx.beams) b.visible = false; f.fx.cone.visible = false; f.fx.bolt.visible = false; }
     // Tesla domes follow their fighter, so drop them (and the fighter they hold on to) when the weapons are cleared
     for (const f of [this.p1, this.p2]) if (f) f.empField = null;
@@ -5451,6 +5658,17 @@ const Battle = {
     const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08, 8, 48), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 }));
     m.rotation.x = Math.PI / 2; m.position.set(p.x, 0.6, p.z); this.scene.add(m); this.rings.push({ m, t: 0 });
   },
+  chargeFx(f) {
+    this.burst(f.pos.clone().setY(f.pos.y + f.rig.height * 0.6), 0xffe14d, 22, 6); this.shake = Math.max(this.shake, 0.25);
+    if (f === this.p1) { this.fovKick = Math.max(this.fovKick || 0, 5); Input.rumble(0.8, 0.5, 160); }
+  },
+  // the key letters on the weapon / ability tiles follow whichever you're using, keyboard or controller
+  labelTiles() {
+    const f = this.p1, pad = Input.usingPad, b = id => { const e = $(id); return e && e.querySelector('b'); }; if (!f) return;
+    f.weapons.forEach((W, i) => { const e = b('ws' + i); if (e) e.textContent = pad ? (W.slot === 'head' ? '△' : 'R1') : i + 1; });
+    if (f.armW) { const [Wr, Wl] = f.armW; for (const W of new Set(f.armW)) { const e = b('wsArm-' + W.id); if (e) e.textContent = pad ? (Wr === Wl ? 'L2 R2' : W === Wl ? 'L2' : 'R2') : weaponKey(f.build.weapons, W.id); } }
+    const a = b('wsA'); if (a) a.textContent = pad ? (f.ability && f.ability.kind === 'jet' ? '✕✕' : 'R3') : Keys.of('ability');
+  },
   abilityLocked() { return !this.lab && this.phase === 'fight' && (this.arenaT || 0) < ABILITY_LOCK; }, // arenaT: fight time this round
   lockedNote() { const now = performance.now(); if (now - (this._lockN || 0) < 900) return; this._lockN = now; this.popAt(this.p1, 'ABILITY IN ' + Math.ceil(ABILITY_LOCK - (this.arenaT || 0)) + 's', 'note', 0.7); },
   popAt(f, text, cls, life) {
@@ -5463,7 +5681,7 @@ const Battle = {
   // where the aim reticle points on the ground (or on top of cover / a platform), at most 16 m away; on the opponent it
   // means just in front of them. Pulled back toward you until the spot is in bounds and clear of walls
   teleportSpot(f, opp) {
-    const ray = new THREE.Raycaster(); ray.setFromCamera(this.mouseNDC, this.cam);
+    const ray = new THREE.Raycaster(); ray.setFromCamera(this.scoped ? new THREE.Vector2() : this.mouseNDC, this.cam);
     const o = ray.ray.origin, d = ray.ray.direction; let hit = null;
     this.mouseAimPoint(f);
     if (this.mouseOnOpp) { const n = new V3(f.pos.x - opp.pos.x, 0, f.pos.z - opp.pos.z); if (n.lengthSq() < 1e-4) n.set(0, 0, -1); n.normalize(); hit = opp.pos.clone().addScaledVector(n, opp.radius + f.radius + 0.6); }
@@ -5502,7 +5720,7 @@ const Battle = {
       this.cam.rotateZ(Math.sin(t * 29) * s * 0.05);
     }
     this.fovKick = (this.fovKick || 0) * Math.exp(-7 * dt);
-    const fov = (this.baseFov || 55) + this.fovKick; if (Math.abs(this.cam.fov - fov) > 0.01) { this.cam.fov = fov; this.cam.updateProjectionMatrix(); }
+    const fov = this.scoped ? SNIPER.fov + this.fovKick * 0.3 : (this.baseFov || 55) + this.fovKick; if (Math.abs(this.cam.fov - fov) > 0.01) { this.cam.fov = fov; this.cam.updateProjectionMatrix(); }
   },
   // hit marker: a quick X at the reticle (or on the opponent), yellow for crits and heavy hits, red for a knockout
   hitMark(kind, quiet) {
@@ -5518,7 +5736,7 @@ const Battle = {
   // over, otherwise the spot on the floor (at your chest height, so the shell flies level). Kept to the front 140 degrees
   mouseAimPoint(f) {
     if (!this.mouseIn || !this.cam) return null;
-    const ray = new THREE.Raycaster(); ray.setFromCamera(this.mouseNDC, this.cam);
+    const ray = new THREE.Raycaster(); ray.setFromCamera(this.scoped ? new THREE.Vector2() : this.mouseNDC, this.cam);
     const o = ray.ray.origin, d = ray.ray.direction, e = this.p2, c = aimPt(e);
     let pt = null; const tc = c.clone().sub(o).dot(d);
     const near = tc > 0 ? o.clone().addScaledVector(d, tc) : null;
@@ -5537,9 +5755,39 @@ const Battle = {
   setAimMode(on) {
     this.aimMode = on; try { localStorage.setItem('forge-arena-aim', on ? '1' : '0'); } catch (e) {}
     if (on && this.p1 && this.p2) this.aimYaw = Math.atan2(this.p2.pos.x - this.p1.pos.x, this.p2.pos.z - this.p1.pos.z);
-    $('aimChip').innerHTML = (on ? 'Shoulder view' : 'Arena view') + '<kbd>' + Keys.of('camera') + '</kbd>';
+    $('aimChip').innerHTML = (on ? 'Shoulder view' : 'Arena view') + '<kbd>' + (Input.usingPad ? 'L3' : Keys.of('camera')) + '</kbd>';
+  },
+  // sniper scope (C / D-pad right): a zoomed view from your head. It opens on the opponent, then the mouse or right stick
+  // swings it around; shots go to the centre of the crosshair
+  toggleScope() {
+    if (!this.active || this.paused || !this.p1) return;
+    if (!this.scoped && !(this.p1.armW && this.p1.armW.some(W => W.id === 'sniper'))) { if (this.phase === 'fight') this.popAt(this.p1, 'NO SCOPE: FIT A SNIPER RIFLE', 'note', 0.9); return; }
+    if (!this.scoped && (this.phase !== 'fight' || this.p1.state === 'ko')) return;
+    this.setScope(!this.scoped);
+  },
+  setScope(on) {
+    on = !!on; if (on === !!this.scoped) return;
+    this.scoped = on; this.scopeKick = 0;
+    const f = this.p1; f.rig.root.visible = !on; $('scope').hidden = !on; bCanvas.classList.toggle('scoped', on);
+    if (on) {
+      const N = this.mouseNDC || (this.mouseNDC = new THREE.Vector2()), eye = this.scopeEye(), c = aimPt(this.p2);
+      const dx = c.x - eye.x, dz = c.z - eye.z;
+      this.scopeBase = { yaw: Math.atan2(dx, dz) + N.x * SNIPER.yawR, pitch: Math.atan2(c.y - eye.y, Math.hypot(dx, dz)) - N.y * SNIPER.pitchR };
+      SFX.reload(0.25);
+    } else this.snapCamera();
+  },
+  scopeEye() { const f = this.p1; return new V3(f.pos.x + Math.sin(f.yaw) * f.radius * 0.5, Math.max(f.pos.y, -1.5) + f.rig.height * 0.86, f.pos.z + Math.cos(f.yaw) * f.radius * 0.5); },
+  scopeCamera(dt) {
+    const N = this.mouseNDC || new THREE.Vector2(), B = this.scopeBase, t = performance.now() / 1000;
+    this.scopeKick = (this.scopeKick || 0) * Math.exp(-5 * dt);
+    const yaw = B.yaw - N.x * SNIPER.yawR + Math.sin(t * 0.9) * 0.002, pitch = clamp(B.pitch + N.y * SNIPER.pitchR + this.scopeKick + Math.sin(t * 1.3) * 0.0015, -0.6, 0.6);
+    const eye = this.scopeEye(), d = new V3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+    this.cam.position.copy(eye); this.camLook.copy(eye).addScaledVector(d, 40); this.cam.lookAt(this.camLook);
+    const k = this.p1.rifleT > 0 ? this.p1.rifleT / SNIPER.reload : 0, bar = $('scopeLoad');
+    bar.style.setProperty('--k', k); bar.classList.toggle('on', k > 0);
   },
   updateCamera(dt, snap) {
+    if (this.scoped) return this.scopeCamera(dt);
     const p = this.p1.pos.clone(), e = this.p2.pos.clone(); p.y = Math.max(p.y, -1.5); e.y = Math.max(e.y, -1.5);
     const dir = new V3(p.x - e.x, 0, p.z - e.z); const dist = dir.length(); if (dist > 1e-3) dir.divideScalar(dist); else dir.set(0, 0, -1);
     const side = new V3(dir.z, 0, -dir.x);
@@ -5552,7 +5800,7 @@ const Battle = {
     }
     if (World.box) { want.x = clamp(want.x, -World.box.x - 7, World.box.x + 7); want.z = clamp(want.z, -World.box.z - 7, World.box.z + 7); } // stay under the roof's overhang
     if (World.arena && World.arena.roof) { want.y = Math.min(want.y, World.arena.roof - 0.8); look.y = Math.min(look.y, World.arena.roof - 1.5); }
-    const k = snap ? 1 : 1 - Math.exp(-6 * dt);
+    const k = snap ? 1 : 1 - Math.exp(-11 * dt);
     this.cam.position.lerp(want, k); this.camLook.lerp(look, k);
     this.cam.lookAt(this.camLook);
   },
@@ -5560,7 +5808,7 @@ const Battle = {
     // shoulder view stays locked on the opponent: it swings round behind you along the line to them, and backs off and
     // rises as they close in so a scrap up close stays readable
     const f = this.p1, e = this.p2, C = CAM_VIEWS.aim, tx = e.pos.x - f.pos.x, tz = e.pos.z - f.pos.z, dist = Math.hypot(tx, tz);
-    if (dist > 0.05) { const want = Math.atan2(tx, tz); this.aimYaw += snap ? wrapAngle(want - this.aimYaw) : wrapAngle(want - this.aimYaw) * (1 - Math.exp(-7 * dt)); }
+    if (dist > 0.05) { const want = Math.atan2(tx, tz); this.aimYaw += snap ? wrapAngle(want - this.aimYaw) : wrapAngle(want - this.aimYaw) * (1 - Math.exp(-14 * dt)); }
     const flat = new V3(Math.sin(this.aimYaw), 0, Math.cos(this.aimYaw)), rt = new V3(-flat.z, 0, flat.x), close = clamp((5 - dist) / 4, 0, 1);
     const head = new V3(f.pos.x, Math.max(f.pos.y, -1.5) + f.rig.height * 0.92 + C.up, f.pos.z);
     const want = head.clone().addScaledVector(rt, C.side * (1 + close * 1.4)).addScaledVector(flat, -(C.back + close * 1.3)); want.y += close * 1.5;
@@ -5568,7 +5816,7 @@ const Battle = {
     const blk = World.losHit(head, want); if (blk) want.copy(head).lerp(blk, 0.85);
     if (World.arena && World.arena.roof) want.y = Math.min(want.y, World.arena.roof - 0.8);
     const look = new V3().lerpVectors(aimPt(f), aimPt(e), 0.65 + 0.2 * (1 - close)); look.y = Math.min(look.y, Math.max(aimPt(f).y, aimPt(e).y));
-    const k = snap ? 1 : 1 - Math.exp(-10 * dt);
+    const k = snap ? 1 : 1 - Math.exp(-16 * dt);
     this.cam.position.lerp(want, k); this.camLook.lerp(look, k);
     this.cam.lookAt(this.camLook);
   },
@@ -5639,7 +5887,8 @@ const Battle = {
       this.separate(simDt);
       if (fighting && !this.lab) { this.timeLeft -= simDt; if (this.timeLeft <= 0) { this.timeLeft = 0; this.timeOut(); } }
     }
-    if (!this.paused) Input.clearPressed();
+    // presses made during a hit freeze wait for the game to resume instead of being thrown away
+    if (!this.paused && simDt > 0) Input.clearPressed();
     if (this.phase === 'ko') {
       this.slow = Math.min(1, this.slow + rawDt * 0.6);
       // the CPU strikes its victory pose; the player keeps control instead
@@ -5674,6 +5923,8 @@ const Battle = {
     this.crowd.material.opacity = 0.55 + Math.sin(time * 1.3) * 0.15;
     this.p1.visuals(simDt || rawDt * 0.05, time); this.p2.visuals(simDt || rawDt * 0.05, time);
     this.weaponFx(simDt);
+    this.stepTracers(rawDt);
+    if (this.scoped && (this.phase !== 'fight' || this.p1.state === 'ko' || !this.active)) this.setScope(false);
     this.rollSounds(rawDt);
     if (simDt > 0) for (const f of [this.p1, this.p2]) if (f.wear && f.state !== 'ko') for (const z of ['head', 'arms', 'body', 'legs']) {
       const k = f.worn(z); if (k < 0.5 || Math.random() > simDt * 6 * k) continue;
@@ -5683,7 +5934,7 @@ const Battle = {
     if (this.camBase) this.cam.position.copy(this.camBase);
     this.updateCamera(rawDt);
     this.camFx(rawDt, time);
-    { const R = $('reticle'), show = this.mouseIn && !this.paused && (!!(this.p1.armW && this.p1.armW.some(W => W.id === 'cannon')) || (this.p1.ability && this.p1.ability.kind === 'blink')) && this.p1.state !== 'ko';
+    { const R = $('reticle'), show = this.mouseIn && !this.paused && !this.scoped && (!!(this.p1.armW && this.p1.armW.some(W => W.id === 'cannon' || W.id === 'sniper')) || (this.p1.ability && this.p1.ability.kind === 'blink') || Input.locked) && this.p1.state !== 'ko';
       R.hidden = !show; bCanvas.classList.toggle('has-reticle', show); if (show) { this.mouseAimPoint(this.p1); R.classList.toggle('on', !!this.mouseOnOpp); } }
     this.fadeCover(rawDt);
     this.sky.position.copy(this.cam.position);
@@ -5715,8 +5966,8 @@ const Battle = {
     // arm weapons: saws are always ready; the cannons show their heat and go dark once overheated
     (this.p1.armW || []).forEach(W => {
       const el = $('wsArm-' + W.id); if (!el) return;
-      const hot = W.id === 'cannon' ? this.p1.heat : 0;
-      el.classList.toggle('ready', !(W.id === 'cannon' && this.p1.overheat)); el.classList.toggle('hot', W.id === 'cannon' && this.p1.overheat); el.lastChild.style.height = (hot * 100) + '%';
+      const hot = W.id === 'cannon' ? this.p1.heat : W.id === 'sniper' ? this.p1.rifleT / SNIPER.reload : 0;
+      el.classList.toggle('ready', !(W.id === 'cannon' && this.p1.overheat) && !(W.id === 'sniper' && this.p1.rifleT > 0)); el.classList.toggle('hot', W.id === 'cannon' && this.p1.overheat); el.lastChild.style.height = (hot * 100) + '%';
     });
     if (this.p1.ability) {
       // the R slot: counts down the opening lock, shows the fuel left while switched on, then the cooldown once the tank is empty
