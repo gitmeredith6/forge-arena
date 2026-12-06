@@ -681,7 +681,7 @@ kbd { font-family: var(--f-body); font-weight: 700; font-size: 12px; color: var(
       <div class="key-row"><span>Move</span><b class="key-btn">L stick</b></div><div class="key-row"><span>Aim</span><b class="key-btn">R stick</b></div>
       <div class="key-row"><span>Left arm</span><b class="key-btn">L2</b></div><div class="key-row"><span>Right arm</span><b class="key-btn">R2</b></div>
       <div class="key-row"><span>Quick double attack</span><b class="key-btn">Tap L2 + R2</b></div><div class="key-row"><span>Charged double attack</span><b class="key-btn">Hold L2 + R2</b></div>
-      <div class="key-row"><span>Block (hold)</span><b class="key-btn">□</b></div><div class="key-row"><span>Mid Section weapons</span><b class="key-btn">R1</b></div>
+      <div class="key-row"><span>Block (hold)</span><b class="key-btn">□</b></div><div class="key-row"><span>Torso weapons</span><b class="key-btn">R1</b></div>
       <div class="key-row"><span>Head weapons</span><b class="key-btn">△</b></div><div class="key-row"><span>Jump</span><b class="key-btn">✕</b></div>
       <div class="key-row"><span>Double jump (or jetpack)</span><b class="key-btn">✕ in the air</b></div><div class="key-row"><span>Dash</span><b class="key-btn">○</b></div>
       <div class="key-row"><span>Lock on (within 10 m)</span><b class="key-btn">L1</b></div><div class="key-row"><span>Switch camera</span><b class="key-btn">L3</b></div>
@@ -1008,8 +1008,8 @@ const STAT_VIEW = [
 /* weapons: pick up to two. Head and chest weapons each get a numbered button and cooldown; an arm weapon replaces your punches. Grouped by where they mount */
 const WEAPON_GROUPS = [
   { slot: 'head',  label: 'Head',     effect: 'Eyes and coil', color: '#ff6b6b' },
-  { slot: 'chest', label: 'Mid Section', effect: 'Reactor and rockets', color: '#7fd8ff' },
-  { slot: 'arms',  label: 'Arms',     effect: 'Cannons, saws or rifle', color: '#ffb547' },
+  { slot: 'chest', label: 'Torso', effect: 'Reactor and rockets', color: '#7fd8ff' },
+  { slot: 'arms',  label: 'Fists',    effect: 'Cannons, saws or rifle', color: '#ffb547' },
 ];
 const WEAPONS = [
   { id: 'laser',   slot: 'head',  name: 'Laser Eyes',      desc: 'Beams fire straight from the eyes and burn the target at long range.', cd: 7,  w: 0.25, a: 0.6,  r: 0.25, move: 0.5,  kind: 'beam',  from: 'eyes',  tick: 0.1,  mult: 0.8, kb: 0.4, range: 14, color: 0xff3b3b },
@@ -3342,7 +3342,7 @@ function renderAbilities() {
 }
 function renderWeapons() {
   const full = build.weapons.length >= MAX_WEAPONS;
-  $('secDesc').textContent = `Add up to ${MAX_WEAPONS} weapons to your build. Head and mid section weapons fire with ${Keys.of('w1')} and ${Keys.of('w2')} and each has its own cooldown.` + ' Cannons, saws and the sniper rifle replace your forearms and your punches. Pick one to fit it on both arms, or two to fit one on each: the first goes on your left arm (J), the second on your right (K).' + (full ? ' To swap one, tap a chosen weapon to remove it first.' : '');
+  $('secDesc').textContent = `Add up to ${MAX_WEAPONS} weapons to your build. Head and torso weapons fire with ${Keys.of('w1')} and ${Keys.of('w2')} and each has its own cooldown.` + ' Cannons, saws and the sniper rifle replace your forearms and your punches. Pick one to fit it on both arms, or two to fit one on each: the first goes on your left arm (J), the second on your right (K).' + (full ? ' To swap one, tap a chosen weapon to remove it first.' : '');
   const W = $('weights'); W.innerHTML = '';
   for (const grp of WEAPON_GROUPS) {
     const col = document.createElement('div'); col.className = 'wcol'; col.style.setProperty('--wc', grp.color);
