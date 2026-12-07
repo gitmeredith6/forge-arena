@@ -435,6 +435,14 @@ kbd { font-family: var(--f-body); font-weight: 700; font-size: 12px; color: var(
 @keyframes hm { 0% { opacity: 1; transform: scale(0.7); } 30% { opacity: 1; transform: scale(1.12); } 100% { opacity: 0; transform: scale(1); } }
 @keyframes hmk { 0% { opacity: 1; transform: scale(0.6) rotate(0); } 25% { opacity: 1; transform: scale(1.5); } 100% { opacity: 0; transform: scale(1.3); } }
 /* cannon reticle that follows the mouse (red over the opponent) */
+/* targeting visor: red tint with scanlines and a lock bracket on the opponent; strobe lamp: white glare from the opponent */
+.vtint { position: absolute; inset: 0; pointer-events: none; z-index: 0; background: repeating-linear-gradient(0deg, rgba(255, 50, 50, 0.07) 0 2px, transparent 2px 4px), radial-gradient(ellipse at 50% 50%, rgba(255, 30, 30, 0.16) 35%, rgba(110, 0, 0, 0.55)); }
+.vlock { position: absolute; width: var(--s, 90px); height: var(--s, 90px); transform: translate(-50%, -50%); --c: #ff5252;
+  background: linear-gradient(var(--c), var(--c)) 0 0 / 20px 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px 20px, linear-gradient(var(--c), var(--c)) 100% 0 / 20px 2px, linear-gradient(var(--c), var(--c)) 100% 0 / 2px 20px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 20px 2px, linear-gradient(var(--c), var(--c)) 0 100% / 2px 20px, linear-gradient(var(--c), var(--c)) 100% 100% / 20px 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px 20px; background-repeat: no-repeat; filter: drop-shadow(0 0 4px #ff2a2a); }
+.vlock::after { content: 'LOCK · ' attr(data-z); position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 6px; white-space: nowrap; font: 700 11px/1 ui-monospace, monospace; letter-spacing: 0.12em; color: #ff6a6a; }
+.vlock::before { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #ff4040; box-shadow: 0 0 8px #ff2020; }
+.sflash { position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0; background: radial-gradient(circle at var(--x, 50%) var(--y, 40%), #fff 0, rgba(255, 255, 255, 0.9) 22%, rgba(235, 240, 255, 0.35) 55%, rgba(235, 240, 255, 0.12)); }
 .scope { position: absolute; inset: 0; pointer-events: none; z-index: 0; --r: min(40vh, 40vw);
   background: radial-gradient(circle at 50% 50%, transparent 0 calc(var(--r) - 2px), #0b0d10 calc(var(--r) - 1px) calc(var(--r) + 7px), rgba(3, 4, 6, 0.96) calc(var(--r) + 8px)); }
 .scope::before { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1); border-radius: 50%; box-shadow: inset 0 0 60px 18px #000c; }
@@ -756,6 +764,8 @@ kbd { font-family: var(--f-body); font-weight: 700; font-size: 12px; color: var(
   <canvas id="battleCanvas"></canvas>
   <div class="fx" id="fx"></div>
   <div class="scope" id="scope" hidden><i class="sc-x"></i><i class="sc-y"></i><b class="sc-dot"></b><span class="sc-load" id="scopeLoad"></span></div>
+  <div class="vtint" id="visorTint" hidden><b class="vlock" id="visorLock"></b></div>
+  <div class="sflash" id="strobeFx"></div>
   <div class="hud">
     <div class="hp-side">
       <div class="hp-name" id="p1Name"></div>
@@ -1060,7 +1070,15 @@ const ABILITIES = [
   { id: 'teleport', name: 'Teleport',      desc: 'Press {A} to vanish in a flash and reappear wherever you are aiming (up to 16 m away). Aim at your opponent to land right in front of them.', cd: 9, w: 0.2, a: 0.05, r: 0.15, move: 0, kind: 'blink', color: 0xb57bff },
   { id: 'tractor',  name: 'Tractor Beam',  desc: 'Press {A} and a green beam from an emitter on your brow locks on and drags the opponent right up to you.', cd: 9, w: 0.2, a: 0.9, r: 0.3, move: 0.2, kind: 'beam', from: 'brow', tick: 0.1, mult: 0.08, kb: 0, pull: 9, stun: 0.15, range: 10, color: 0x4dff88, beamR: 0.05 },
   { id: 'bubble',   name: 'Bubble Shield', desc: 'Press {A} to raise a magenta bubble and {A} again to drop it. It holds 10 seconds and slowly recharges while down; run it dry and it has to recharge halfway before it will go up again. Nothing can hurt you and it bounces away anyone who bumps into it, but you cannot attack while it is up.', cd: 30, toggle: true, w: 0.15, a: 0.1, r: 0.2, move: 1, kind: 'shield', dur: 10, color: 0xff3dd8 },
+  { id: 'visor',    name: 'Targeting Visor', desc: 'A red eyepiece that rests raised on the brow. Press {A} to drop it over the eyes and {A} again to lift it. While it is down your view turns red and locks onto the opponent: shots fly truer, crits come far more often, and hits on their most worn part land harder. It holds 6 seconds and refills while raised.', cd: 14, dur: 6, toggle: true, w: 0.18, a: 0.05, r: 0.08, move: 1, kind: 'visor', color: 0xff3b3b },
+  { id: 'strobe',   name: 'Strobe Lamp',   desc: 'A lamp on the forehead. Press {A} to set it flashing and {A} again to stop. An opponent looking at you is dazzled: they lose track of where you are, turn the wrong way and their shots wander. It holds 5 seconds and refills while off.', cd: 16, dur: 5, toggle: true, w: 0.12, a: 0.05, r: 0.08, move: 1, kind: 'strobe', color: 0xf4f7ff },
+  { id: 'riot',     name: 'Riot Shield',   desc: 'A shield carried on your back. Press {A} to swing it onto both arms and {A} again to stow it. Hits from the front are stopped dead, and your arm buttons bash with the shield instead of attacking. Heavier arms carry a bigger shield that bashes harder but slower. It holds 8 seconds, each blocked hit wears it down, and it refills while stowed.', cd: 18, dur: 8, toggle: true, w: 0.25, a: 0.05, r: 0.12, move: 1, kind: 'riot', color: 0x9fd3ff },
 ];
+// the riot shield's bash, by the weight of the arms holding it: light is quick and weak, heavy slow and hard
+const riotBash = k => ({ id: 'riotbash', name: 'Shield Bash', kind: 'melee', w: [0.1, 0.16, 0.24][k], a: 0.08, r: [0.16, 0.24, 0.34][k], reach: [0.55, 0.65, 0.8][k], arc: 0.3, mult: [0.55, 0.75, 1.05][k], kb: [7, 9, 12][k], stun: [0.3, 0.4, 0.55][k], move: 0.6, color: 0x9fd3ff, bash: true });
+const riotUp = f => !!(f && f.abOn && f.ability && f.ability.kind === 'riot');
+const visorOn = f => !!(f && f.abOn && f.ability && f.ability.kind === 'visor');
+const strobeOn = f => !!(f && f.abOn && f.ability && f.ability.kind === 'strobe');
 const ABILITY = Object.fromEntries(ABILITIES.map(a => [a.id, a]));
 // movement / defensive abilities still work while you roam after a K.O. (the tractor beam does not)
 const ROAM_ABILITIES = new Set(['jetpack', 'teleport', 'bubble']);
@@ -1075,6 +1093,9 @@ const ABILITY_ICON = {
   jetpack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="5" height="12" rx="2.5"/><rect x="14" y="3" width="5" height="12" rx="2.5"/><path d="M10 7h4M10 11h4"/><path d="M6.2 15l-.7 2h4l-.7-2M15.2 15l-.7 2h4l-.7-2"/><path d="M7.5 18.5c0 1.2-.8 2-.8 2.5M16.5 18.5c0 1.2-.8 2-.8 2.5" stroke-width="1.5"/></svg>',
   teleport: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="19" rx="7" ry="2.2"/><ellipse cx="12" cy="5" rx="7" ry="2.2" stroke-dasharray="2 2.4"/><path d="M12 8v8M9 13l3 3 3-3"/><path d="M5 9.5l1 .6M19 9.5l-1 .6M4.5 14l1.2-.2M19.5 14l-1.2-.2"/></svg>',
   tractor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.4"/><path d="M7.5 9.5L20 5M7.5 14.5L20 19"/><path d="M13 9.5l-2 2.5 2 2.5M17 8.5l-2 3.5 2 3.5"/></svg>',
+  visor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10c3-1.6 6-2.2 9-2.2s6 .6 9 2.2v3.5c-3-1.2-6-1.7-9-1.7s-6 .5-9 1.7z"/><circle cx="12" cy="17.5" r="3"/><path d="M12 13.5v1.5M12 20v1.5M8 17.5h1.5M14.5 17.5H16"/></svg>',
+  strobe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="9" width="8" height="7" rx="1.5"/><circle cx="12" cy="12.5" r="1.8"/><path d="M12 2.5v3M4.5 5.5l2 2M19.5 5.5l-2 2M2.5 13h3M18.5 13h3M5 20l2-2M19 20l-2-2"/></svg>',
+  riot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v12c0 3-3 5.5-6 6.5-3-1-6-3.5-6-6.5z"/><path d="M9 7.5h6"/><path d="M12 11v6" stroke-width="1.4"/></svg>',
   bubble: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/><path d="M8 13.5a5 5 0 0 1 3-2.2" stroke-width="1.5"/><circle cx="12" cy="17" r="1.6"/></svg>',
 };
 const WEAPON_ICON = {
@@ -2441,6 +2462,36 @@ function makeFighterModel(build, accent, shOff = 0) {
     mesh(new THREE.ConeGeometry(r, 0.07 * S, 14), hm, parent, 0, y + 0.035 * S, 0);
     rig.mount.horn = mark(parent, 0, y + 0.07 * S, 0);
   }
+  // targeting visor: a red lens band on a hinge at the temples; it rests flipped up on the brow and swings down over the eyes in use
+  if (build.ability === 'visor') {
+    root.updateMatrixWorld(true);
+    const hb = new THREE.Box3(); head.traverse(c => { if (c.isMesh && !c.isSprite) { c.geometry.computeBoundingBox(); const b = c.geometry.boundingBox.clone(); c.updateMatrix(); b.applyMatrix4(c.matrix); if (c.parent === head) hb.union(b); } });
+    const fz = headFront(eyeY), hx = Math.max(0.12, Math.min(hb.max.x, -hb.min.x)) + 0.012, R = Math.max(fz, hx * 0.8) + 0.03, th = Math.min(1.25, Math.asin(Math.min(1, hx / R)));
+    const pv = new THREE.Group(); pv.position.set(0, eyeY + 0.03, 0); head.add(pv); rig.visor = pv;
+    const lens = new THREE.MeshStandardMaterial({ color: 0xff2a2a, emissive: new THREE.Color(0xff1a1a), emissiveIntensity: 0.9, metalness: 0.3, roughness: 0.15, transparent: true, opacity: 0.82, side: THREE.DoubleSide });
+    rig.visorLens = lens;
+    const band = (r, h, mat, y = 0) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 28, 1, true, -th, th * 2), mat); m.position.y = y - 0.03; pv.add(m); return m; };
+    const fr = dark.clone(); fr.side = THREE.DoubleSide; rig.mats.push(fr);
+    band(R - 0.004, 0.085, fr); band(R + 0.002, 0.05, lens);
+    for (const y of [-0.04, 0.04]) band(R + 0.006, 0.01, joint, y);
+    for (const sx of [-1, 1]) {
+      const ex = sx * Math.sin(th) * R, ez = Math.cos(th) * R;
+      const hub = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.025, 14), joint, pv, sx * hx, 0, 0); hub.rotation.z = Math.PI / 2;
+      const st = mesh(rbox(0.016, 0.03, 1, 0.006), dark, pv, (sx * hx + ex) / 2, -0.015, ez / 2); st.scale.z = Math.hypot(ex - sx * hx, ez); st.rotation.y = Math.atan2(ex - sx * hx, ez);
+    }
+    pv.rotation.x = -1.2;
+  }
+  // strobe lamp: a squat lamp housing on the forehead with a white lens that blazes when it flashes
+  if (build.ability === 'strobe') {
+    const by = eyeY + 0.09, bz = headFront(by) - 0.004, sm = new THREE.MeshBasicMaterial({ color: 0x9aa0aa });
+    const hs = mesh(rbox(0.13, 0.075, 0.06, 0.012), dark, head, 0, by, bz + 0.02);
+    mesh(rbox(0.14, 0.012, 0.075, 0.004), joint, head, 0, by + 0.044, bz + 0.03);
+    const ln = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 18), sm, head, 0, by, bz + 0.052); ln.rotation.x = Math.PI / 2;
+    const rr = mesh(new THREE.TorusGeometry(0.032, 0.006, 6, 20), joint, head, 0, by, bz + 0.058);
+    for (const sx of [-1, 1]) mesh(rbox(0.025, 0.05, 0.012, 0.004), joint, head, sx * 0.048, by, bz + 0.054);
+    rig.strobeMat = sm; rig.strobeHalo = halo(head, new THREE.Color(0xffffff), 0, by, bz + 0.09, 0.2, 0);
+    rig.mount.strobe = mark(head, 0, by, bz + 0.07);
+  }
   // tractor beam: a small dish emitter with a glowing green lens on the brow, just above the eyes
   if (build.ability === 'tractor') {
     // sit flush on the front of the head whatever its shape: cast a ray back at the brow to find the surface
@@ -2733,6 +2784,29 @@ function makeFighterModel(build, accent, shOff = 0) {
   // bubble shield: a magenta ball around the whole fighter, a soft fill plus a brighter rim seen from inside
   const bub = new THREE.Group(); bub.visible = false; root.add(bub); rig.bubble = bub;
   shapeBubble(rig);
+  // riot shield: carried flat on the back, and a second copy held out in front that takes its place in use. Heavier arms carry a bigger one
+  if (build.ability === 'riot') {
+    const k = wi[T.w] ?? 1, sw = Math.max(0.5, tw * 1.05) * [0.88, 1, 1.16][k], sh = sw * 1.35;
+    const mk = () => {
+      const g = new THREE.Group(), cr = sw * 1.6, a = sw / cr;
+      const pm = new THREE.MeshStandardMaterial({ color: 0x9fd3ff, metalness: 0.1, roughness: 0.08, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
+      const pane = new THREE.Mesh(new THREE.CylinderGeometry(cr, cr, sh, 20, 1, true, -a / 2, a), pm); pane.position.z = -cr; g.add(pane);
+      const rim = dark.clone(); rim.side = THREE.DoubleSide;
+      for (const y of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(cr + 0.004, cr + 0.004, 0.035, 20, 1, true, -a / 2, a), rim); b.position.set(0, y * (sh / 2 - 0.017), -cr); g.add(b); }
+      for (const sx of [-1, 1]) mesh(rbox(0.035, sh, 0.035, 0.01), rim, g, sx * Math.sin(a / 2) * cr, 0, Math.cos(a / 2) * cr - cr);
+      mesh(rbox(sw * 0.62, 0.05, 0.02, 0.006), joint, g, 0, sh * 0.3, 0.012);
+      mesh(rbox(sw * 0.75, sh * 0.09, 0.012, 0.004), stdMat(0xffffff, { metalness: 0.2, roughness: 0.5 }), g, 0, -sh * 0.08, 0.008);
+      mesh(rbox(0.04, sh * 0.6, 0.03, 0.01), joint, g, 0, -sh * 0.05, -0.02);
+      return g;
+    };
+    root.updateMatrixWorld(true);
+    const solidM = []; body.traverse(o => { if (o.isMesh && !o.isSprite && !(o.material && o.material.transparent)) solidM.push(o); });
+    const rc = new THREE.Raycaster(new V3(0, chestY, -3).applyMatrix4(body.matrixWorld), new V3(0, 0, 1).transformDirection(body.matrixWorld)), hb = rc.intersectObjects(solidM, false)[0];
+    const backZ = hb ? body.worldToLocal(hb.point.clone()).z : -td * 0.5;
+    const back = mk(); back.position.set(0, chestY - sh * 0.08, backZ - 0.06); back.rotation.y = Math.PI; body.add(back);
+    const front = mk(); front.position.set(0, chestY - sh * 0.05, td * 0.5 + 0.38 + k * 0.06); front.visible = false; body.add(front);
+    rig.riotBack = back; rig.riotFront = front; rig.riotH = sh;
+  }
   MESH_SEC = null;
   // keep the shoulders (and any shoulder rockets) clear of the head: if the head is wider than the gap between them,
   // build again with the shoulders moved out just enough
@@ -3011,6 +3085,12 @@ function animateRig(rig, f, dt, time) {
     } else if (st === 'victory') {
       P.aR.x = -3.0; P.aR.e = -0.3; P.aR.z = -0.15; P.aL.x = -0.4; P.aL.e = -1.6; rate = 8;
     }
+  }
+  // riot shield up: both arms held out in front, behind the shield; a bash shoves them forward
+  if (f && riotUp(f) && st !== 'ko' && st !== 'stun' && st !== 'grab') {
+    const W = st === 'weapon' && f.wpn && f.wpn.bash ? f.wpn : null, out = W && f.t >= W.w && f.t < W.w + W.a + W.r * 0.4;
+    P.aR.x = P.aL.x = out ? -1.35 : -1.05; P.aR.z = 0.3; P.aL.z = -0.3; P.aR.e = P.aL.e = out ? -0.45 : -0.95; P.aR.r = P.aL.r = 0;
+    if (out) P.bx = 0.15; rate = Math.max(rate, 22);
   }
   // ease toward target
   const k = 1 - Math.exp(-rate * dt), cur = rig.pose;
@@ -4495,7 +4575,8 @@ class Fighter {
   }
   abilityOff(empty) {
     const A = this.ability; this.abOn = false;
-    if (A.kind === 'jet') this.jetT = 0; else this.wShieldT = 0;
+    if (A.kind === 'jet') this.jetT = 0; else if (A.kind === 'shield') this.wShieldT = 0;
+    this.visorZone = null;
     if (empty) { this.abFuel = 0; this.abDry = true; }
   }
   tryAction(a, wish, fwd, right, game) {
@@ -4508,6 +4589,13 @@ class Fighter {
       this.dodgeLocal = { x: this.dodgeDir.dot(right), z: this.dodgeDir.dot(fwd) };
       if (this === game.p1) game.fovKick = 7;
       game.sfx('dodge'); return true;
+    }
+    // riot shield up: every arm button is a shield bash
+    if (riotUp(this) && (a === 'light' || a === 'heavy' || a === 'left' || a === 'right' || a === 'charged')) {
+      if (this.riotCd > 0 || this.state !== 'idle' && this.state !== 'block') return false;
+      const W = riotBash(this.tier.arms ?? 1);
+      this.state = 'weapon'; this.wpn = W; this.wpn2 = null; this.t = 0; this.hitDone = false; this.tickT = 0; this.shots = 0; this.attackId++;
+      this.riotCd = W.w + W.a + W.r + 0.3; game.sfx('whoosh'); return true;
     }
     if (this.armWpn && (a === 'light' || a === 'heavy' || a === 'left' || a === 'right')) {
       const side = a === 'heavy' ? -1 : a === 'left' ? 1 : a === 'right' ? 0 : (this.punchSide ^ 1);
@@ -4586,12 +4674,18 @@ class Fighter {
     }
     if (this.abOn) {
       this.abFuel -= dt;
-      if (this.ability.kind === 'jet') this.jetT = Math.max(this.jetT, 0.05); else this.wShieldT = Math.max(0, this.abFuel);
+      if (this.ability.kind === 'jet') this.jetT = Math.max(this.jetT, 0.05); else if (this.ability.kind === 'shield') this.wShieldT = Math.max(0, this.abFuel);
       if (this.abFuel <= 0) this.abilityOff(true);
       else if (inp && inp.ability) { this.abilityOff(false); inp = Object.assign({}, inp, { ability: false }); }
     }
     // holding one arm's button with a hand cannon on that arm keeps firing at the arms' rate (light arms are nearly full auto)
-    if (inp && this.armW) {
+    this.riotCd = Math.max(0, (this.riotCd || 0) - dt);
+    // dazzled by a strobe lamp pointed this way: the sense of where the opponent is wanders back and forth
+    if (strobeOn(opp) && game.facing(opp, this) > 0.3) {
+      if ((this.strobeT = (this.strobeT || 0) - dt) <= 0) { this.strobeT = rand(0.18, 0.38); this.strobeAim = rand(-0.75, 0.75); }
+      this.strobeErr = lerp(this.strobeErr || 0, this.strobeAim, 1 - Math.exp(-9 * dt));
+    } else this.strobeErr = (this.strobeErr || 0) * Math.exp(-4 * dt);
+    if (inp && this.armW && !riotUp(this)) {
       // the left mouse button alternates, so it fires whichever arm is next
       const alt = inp.holdAlt && !inp.holdL, side = alt ? this.punchSide ^ 1 : inp.holdL && !inp.holdR ? 1 : inp.holdR && !inp.holdL ? 0 : -1, W = side >= 0 && this.armW[side];
       if (W && W.id === 'cannon' && !this.overheat) {
@@ -4619,7 +4713,7 @@ class Fighter {
     const to = new V3(opp.pos.x - this.pos.x, 0, opp.pos.z - this.pos.z);
     const dist = to.length();
     // aim view: the player's bot turns with the mouse instead of locking onto the opponent; WASD moves relative to that
-    const lockYaw = Math.atan2(to.x, to.z);
+    const lockYaw = Math.atan2(to.x, to.z) + (this.strobeErr || 0);
     const fwd = new V3(Math.sin(lockYaw), 0, Math.cos(lockYaw));
     const right = new V3(-fwd.z, 0, fwd.x);
     let mx = inp ? inp.mx : 0, mz = inp ? inp.mz : 0;
@@ -4726,6 +4820,15 @@ class Fighter {
     for (const m of r.mats) { m.emissive.setRGB(this.flash * 6, this.flash * 6, this.flash * 6); }
     if (tele > 0) { r.topM.emissive.setHex(this.accent).convertSRGBToLinear(); r.topM.emissiveIntensity = tele * 1.2; } else r.topM.emissiveIntensity = 1;
     r.shield.visible = this.fortifyT > 0;
+    if (r.visor) { const want = visorOn(this) ? 0 : -1.2; r.visor.rotation.x += (want - r.visor.rotation.x) * (1 - Math.exp(-14 * dt)); r.visorLens.emissiveIntensity = visorOn(this) ? 1.6 + Math.sin(time * 9) * 0.3 : 0.7; }
+    if (r.strobeMat) { const on = strobeOn(this) && Math.sin(time * 70) > 0.35; r.strobeMat.color.setScalar(on ? 4 : strobeOn(this) ? 0.9 : 0.55); r.strobeHalo.material.opacity = on ? 1 : 0; r.strobeHalo.scale.setScalar(on ? 2.4 : 0.2); }
+    if (r.riotFront) {
+      const up = riotUp(this); r.riotFront.visible = up; r.riotBack.visible = !up;
+      const W = this.state === 'weapon' && this.wpn && this.wpn.bash ? this.wpn : null, u = W ? (this.t < W.w ? -0.08 * this.t / W.w : this.t < W.w + W.a + W.r * 0.3 ? 0.28 : 0.28 * Math.max(0, 1 - (this.t - W.w - W.a - W.r * 0.3) / (W.r * 0.7))) : 0;
+      // the shield sits just in front of both fists, wherever the pose has put them
+      if (up) { const a = r.body.worldToLocal(r.arms[0].fist.getWorldPosition(new V3())), b = r.body.worldToLocal(r.arms[1].fist.getWorldPosition(new V3())); r.riotFront.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 - r.riotH * 0.12, Math.max(a.z, b.z) + 0.12 + u); }
+      if (up && this.abFuel < 1.5) r.riotFront.visible = Math.sin(time * 26) > -0.3;
+    }
     // the bubble pulses gently and blinks in its last 1.5 seconds
     r.bubble.visible = this.wShieldT > 0 && !(this.wShieldT < 1.5 && Math.sin(time * 28) < -0.2);
     // EMP: blue sparks crawl over a shut-down fighter, and it slumps forward
@@ -4825,7 +4928,7 @@ class AIController {
       // abilities: bubble when hurt or under fire, teleport or jet in from a distance, tractor to haul a runner in
       const A = me.ability;
       if (A && me.abCd <= 0 && !me.abOn && !me.abDry && (!A.toggle || me.abFuel > A.dur * 0.5) && opp.state !== 'ko' && Math.random() < L.weapon) {
-        if (A.kind === 'shield' ? opp.state === 'weapon' || me.hp < me.stats.hp * 0.45 : A.kind === 'beam' ? dist > 3.5 && dist < A.range && clear : dist > 6) inp.ability = true;
+        if (A.kind === 'visor' ? dist < 8 && clear : A.kind === 'strobe' ? dist < 6 : A.kind === 'riot' ? opp.state === 'weapon' || me.hp < me.stats.hp * 0.6 && dist < 5 : A.kind === 'shield' ? opp.state === 'weapon' || me.hp < me.stats.hp * 0.45 : A.kind === 'beam' ? dist > 3.5 && dist < A.range && clear : dist > 6) inp.ability = true;
       }
     }
     if (inp.block) { inp.mz = Math.min(inp.mz, 0); }
@@ -5502,6 +5605,18 @@ const Battle = {
     if (def.state === 'ko' || this.phase !== 'fight') return;
     if (def.invuln) { this.popAt(def, 'DODGE', 'note'); return; }
     if (this.shielded(def)) return;
+    // riot shield: anything from the front stops on the shield, and wears it down a little
+    if (riotUp(def)) {
+      const src = o.from || att.pos, dx = src.x - def.pos.x, dz = src.z - def.pos.z, l = Math.hypot(dx, dz) || 1;
+      if ((Math.sin(def.yaw) * dx + Math.cos(def.yaw) * dz) / l > 0.1) {
+        def.abFuel -= 0.35 * Math.min(2, o.mult || 1); if (def.abFuel <= 0) def.abilityOff(true);
+        const p = def.pos.clone().add(new V3(Math.sin(def.yaw), 0, Math.cos(def.yaw)).multiplyScalar(def.radius + 0.3)); p.y += def.rig.chestY;
+        this.burst(p, 0xcfe8ff, 6, 3.5); if (!o.quiet || Math.random() < 0.3) this.sfx('block');
+        def.knock.addScaledVector(new V3(-dx / l, 0, -dz / l), Math.min(4, (o.kb || 0) * 0.3));
+        if (def === this.p1 || att === this.p1) this.popAt(def, 'SHIELD', 'note', 0.45);
+        return;
+      }
+    }
     // tentacles: blocking, they catch a swinging arm and turn it into a choke and throw that can't be escaped
     if ((!o.weapon || o.melee) && !o.quiet && def.state === 'block' && def.counterCd <= 0 && def.armW && def.armW.some(W => W.id === 'tentacles') && this.facing(def, att) > 0.2 && att.state !== 'grab') {
       def.counterCd = 5; const G = tierW(WEAPON.tentacles, def.tier.arms).grab;
@@ -5515,7 +5630,8 @@ const Battle = {
     const zone = this.zoneOf(att, def, o, hg);
     dmg *= ZONE_DMG[zone] * (1 + 0.4 * def.worn(zone)) * (1 - 0.3 * att.worn('arms'));
     if (o.headMul && zone === 'head') dmg *= o.headMul;   // sniper head shots
-    const crit = Math.random() < Math.max(0.02, att.stats.acc - 0.45) * (1 - 0.6 * att.worn('head')); if (crit) dmg *= 1.5;
+    const vis = visorOn(att), crit = Math.random() < Math.max(0.02, att.stats.acc - 0.45) * (1 - 0.6 * att.worn('head')) + (vis ? 0.25 : 0); if (crit) dmg *= 1.5;
+    if (vis) dmg *= 1.15 * (zone === att.visorZone ? 1.25 : 1);   // targeting visor
     if (o.wid && att === this.p1 && this.wBonus) dmg *= 1 + (this.wBonus[o.wid] || 0);   // weapon level
     // weapons used to slip past most defense, so they carry a bigger multiplier now that armor applies to everything
     dmg *= DMG_SCALE * (o.weapon ? 1.5 : 1) * (1 - def.stats.armor);
@@ -5663,6 +5779,13 @@ const Battle = {
       else if (d <= f.stats.reach + W.reach + opp.radius && this.facing(f, opp) >= W.arc) this.applyHit(f, opp, { wid: W.id, weapon: true, mult: W.mult, kb: W.kb, stun: W.stun, stop: 0.09, heavy: true });
       else this.sfx('whoosh');
     } else if (W.kind === 'shield') { f.abOn = true; f.wShieldT = f.abFuel; fitToPose(f.rig); f.bubFitT = 0.25; this.sfx('special'); }
+    else if (W.kind === 'visor') {
+      // the visor locks onto whichever part of the opponent is most worn and hits it harder
+      f.abOn = true; f.visorZone = ['head', 'arms', 'body', 'legs'].reduce((a, z) => opp.worn(z) > opp.worn(a) ? z : a, 'body');
+      if (f === this.p1) this.popAt(opp, 'LOCKED · ' + ({ head: 'HEAD', arms: 'ARMS', body: 'TORSO', legs: 'LEGS' })[f.visorZone], 'crit', 0.9);
+      this.sfx('special');
+    } else if (W.kind === 'strobe') { f.abOn = true; this.sfx('special'); }
+    else if (W.kind === 'riot') { f.abOn = true; f.riotCd = 0.15; this.sfx('block'); }
     else if (W.kind === 'jet') {
       // blast up and along the stick (or straight at the opponent), flames roaring for a moment
       // from the ground it's a full launch; relit in mid-air it just catches you and climbs back to hover height
@@ -5705,7 +5828,7 @@ const Battle = {
     const aim = mouse || new V3(f.pos.x, tgt.y, f.pos.z).addScaledVector(h, range);
     const dir = aim.sub(o).normalize(); // both arms converge on the point straight ahead at the opponent's range
     // lower accuracy throws shots a little off line
-    const miss = ((1 - f.stats.acc) * 0.18 + f.worn('head') * 0.08) * rand(-1, 1) * (W.proj === 'slug' ? (this.scoped && f === this.p1 ? 0.04 : 0.15) : 1); dir.applyAxisAngle(new V3(0, 1, 0), miss);
+    const miss = ((1 - f.stats.acc) * 0.18 + f.worn('head') * 0.08) * rand(-1, 1) * (W.proj === 'slug' ? (this.scoped && f === this.p1 ? 0.04 : 0.15) : 1) * (visorOn(f) ? 0.3 : 1) + (f.strobeErr || 0) * 0.5; dir.applyAxisAngle(new V3(0, 1, 0), miss);
     const cannon = W.proj === 'shell' && W.slot === 'arms', vel = dir.clone().multiplyScalar(W.speed * (cannon ? f.stats.cannonSpd : 1));
     if (W.proj === 'rocket') { const side = new V3(-dir.z, 0, dir.x); vel.multiplyScalar(0.55).addScaledVector(side, (i % 2 ? 1 : -1) * rand(2, 4)).add(new V3(0, rand(3, 5), 0)); }
     if (W.proj === 'bullet') { vel.x += rand(-0.6, 0.6); vel.y += rand(-0.3, 0.3); }
@@ -6306,6 +6429,23 @@ const Battle = {
       SFX.reload(0.25);
     } else this.snapCamera();
   },
+  // targeting visor (player's view goes red and locks onto the opponent) and a strobe lamp pointed at the player (glare, opponent lost between flashes)
+  abilityHud(dt, time) {
+    const f = this.p1, o = this.p2, vt = $('visorTint'), sf = $('strobeFx'); if (!f || !o || !vt) return;
+    const live = this.active && this.phase === 'fight', v = live && visorOn(f) && !this.scoped;
+    vt.hidden = !v;
+    if (v) {
+      const q = o.pos.clone(); q.y += o.rig.height * 0.55; q.project(this.cam); const L = $('visorLock');
+      L.style.left = ((q.x + 1) / 2 * innerWidth) + 'px'; L.style.top = ((1 - q.y) / 2 * innerHeight) + 'px';
+      L.style.setProperty('--s', clamp(900 / Math.max(1, this.cam.position.distanceTo(o.pos)), 56, 260) + 'px');
+      L.dataset.z = ({ head: 'HEAD', arms: 'ARMS', body: 'TORSO', legs: 'LEGS' })[f.visorZone] || 'TARGET';
+      if (this.aimMode) this.aimYaw += wrapAngle(Math.atan2(o.pos.x - f.pos.x, o.pos.z - f.pos.z) - this.aimYaw) * (1 - Math.exp(-8 * dt));
+    }
+    const st = live && strobeOn(o) && this.facing(o, f) > 0.3, flash = st && Math.sin(time * 70) > 0.35;
+    sf.style.opacity = flash ? 0.88 : st ? 0.18 : 0;
+    if (st) { const q = o.pos.clone(); q.y += o.rig.height * 0.9; q.project(this.cam); sf.style.setProperty('--x', ((q.x + 1) / 2 * 100) + '%'); sf.style.setProperty('--y', ((1 - q.y) / 2 * 100) + '%'); }
+    o.rig.root.visible = !st || flash;
+  },
   scopeEye() { const f = this.p1; return new V3(f.pos.x + Math.sin(f.yaw) * f.radius * 0.5, Math.max(f.pos.y, -1.5) + f.rig.height * 0.86, f.pos.z + Math.cos(f.yaw) * f.radius * 0.5); },
   scopeCamera(dt) {
     const N = this.mouseNDC || new THREE.Vector2(), B = this.scopeBase, t = performance.now() / 1000;
@@ -6453,6 +6593,7 @@ const Battle = {
     this.crowd.material.opacity = 0.55 + Math.sin(time * 1.3) * 0.15;
     this.p1.visuals(simDt || rawDt * 0.05, time); this.p2.visuals(simDt || rawDt * 0.05, time);
     this.weaponFx(simDt);
+    this.abilityHud(rawDt, time);
     this.stepTracers(rawDt);
     if (this.scoped && (this.phase !== 'fight' || this.p1.state === 'ko' || !this.active)) this.setScope(false);
     this.rollSounds(rawDt);
