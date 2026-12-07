@@ -1008,13 +1008,15 @@ const STAT_VIEW = [
 ];
 /* weapons: pick up to two. Head and chest weapons each get a numbered button and cooldown; an arm weapon replaces your punches. Grouped by where they mount */
 const WEAPON_GROUPS = [
-  { slot: 'head',  label: 'Head',     effect: 'Eyes and coil', color: '#ff6b6b' },
+  { slot: 'head',  label: 'Head',     effect: 'Eyes, coil, gas and horn', color: '#ff6b6b' },
   { slot: 'chest', label: 'Torso', effect: 'Beams, rockets, flak, mines and drones', color: '#7fd8ff' },
   { slot: 'arms',  label: 'Fists',    effect: 'Guns, blades, grabbers and gauntlets', color: '#ffb547' },
 ];
 const WEAPONS = [
   { id: 'laser',   slot: 'head',  name: 'Laser Eyes',      desc: 'Beams fire straight from the eyes and burn the target at long range.', cd: 7,  w: 0.25, a: 0.6,  r: 0.25, move: 0.5,  kind: 'beam',  from: 'eyes',  tick: 0.1,  mult: 0.8, kb: 0.4, range: 14, color: 0xff3b3b },
   { id: 'tesla',   slot: 'head',  name: 'Tesla Coil',      desc: 'Fires an electric pulse that blasts a blue dome out around you (about 14 feet) that moves with you for a couple of seconds. Anything it catches takes damage and is knocked out by the EMP for a few seconds.', cd: 12, w: 0.35, a: 0.1, r: 0.35, move: 0.2, kind: 'emp', radius: 4.27, mult: 1.2, kb: 2, emp: 2.5, color: 0x3fa9ff },
+  { id: 'gas',     slot: 'head',  name: 'Toxic Gas',       desc: 'A vent in the mouth breathes out a cloud of toxic gas in front of you that hangs there for 5 seconds. The opponent takes damage and slows down while inside it; it never hurts you. Bigger heads breathe out a bigger cloud.', cd: 12, w: 0.35, a: 0.4, r: 0.3, move: 0.6, kind: 'gas', dur: 5, radius: 2.2, mult: 0.45, scales: true, color: 0x8cff3a },
+  { id: 'horn',    slot: 'head',  name: 'Rhino Horn',      desc: 'A horn on the face. Within 5 m, press to charge head first and gore the opponent, knocking them flat on their back for a moment. Hold the button to build the charge for a harder hit. It hits very hard, but the wind-up and charge are easy to see coming and dodge, and a miss leaves you stumbling. Bigger heads carry a bigger horn that hits harder but charges slower.', cd: 7, w: 0.35, a: 0.45, r: 0.45, move: 0, kind: 'horn', range: 5, mult: 2.6, kb: 16, stun: 0.5, size: 1, scales: true, color: 0xe8dcc0, ui: 0xf0e2c0 },
   { id: 'reactor', slot: 'chest', name: 'Arc Reactor',     desc: 'Charges up, then fires a heavy chest beam that drives the target back.', cd: 12, w: 0.6, a: 0.4, r: 0.35, move: 0.15, kind: 'beam', from: 'chest', tick: 0.08, mult: 1.3, kb: 2.2, range: 16, color: 0x7fe6ff, wide: true },
   { id: 'rockets', slot: 'chest', name: 'Shoulder Rockets', desc: 'Launchers rise out of the shoulder pads and fire four homing rockets.', cd: 10, w: 0.35, a: 0.45, r: 0.3, move: 0.6, kind: 'proj', proj: 'rocket', count: 4, speed: 12, mult: 1.1, kb: 4, homing: 2.4, color: 0xffb547, ui: 0xa6f03c },
   { id: 'flak',    slot: 'chest', name: 'Flak Burst',      desc: 'Panels on each pec swing open and fire a 12-gauge blast: a wide spray of pellets that shreds up close and fades out by about 7 m. The kick shoves you back a few feet.', cd: 7, w: 0.3, a: 0.05, r: 0.4, move: 0.3, kind: 'flak', pellets: 12, range: 7, spread: 0.4, mult: 0.2, kb: 1.4, recoil: 9, scales: true, color: 0xffc46b },
@@ -1081,6 +1083,8 @@ const WEAPON_ICON = {
   reactor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5V9M4.6 16.3l4.8-2.8M19.4 16.3l-4.8-2.8"/></svg>',
   rockets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c2.8 2.4 3.8 5.8 3.8 9.5v4H8.2v-4c0-3.7 1-7.1 3.8-9.5z"/><path d="M8.2 12.5L5 16.5v2.5l3.2-1.4M15.8 12.5l3.2 4v2.5l-3.2-1.4"/><path d="M10.4 19l1.6 3 1.6-3"/><circle cx="12" cy="9" r="1.4"/></svg>',
   cannon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8.5" width="11" height="7" rx="2"/><rect x="13.5" y="6.5" width="4.5" height="11" rx="1.5"/><path d="M20.5 8.5l1.5-1M21 12h1.5M20.5 15.5l1.5 1"/></svg>',
+  gas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="7" height="8" rx="2"/><path d="M5 11h2"/><path d="M10.5 9c3-1 4 2 7 1M10.5 12c2.5 0 3 2.5 6 2M10.5 15c2 1 2 4 5 4"/><circle cx="19.5" cy="7.5" r="2"/><circle cx="20" cy="15" r="1.6"/><circle cx="17.5" cy="20" r="1.3"/></svg>',
+  horn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c0-5 3-8 8-9 4-1 6-4 7-9 1 6-1 11-5 13-3 1.5-5 3-5 5z"/><path d="M4 20h6"/></svg>',
   flak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="6" height="10" rx="1.5"/><path d="M9 12h1.5"/><circle cx="14" cy="12" r="0.9"/><circle cx="17.5" cy="8.5" r="0.9"/><circle cx="17.5" cy="15.5" r="0.9"/><circle cx="21" cy="5.5" r="0.9"/><circle cx="21" cy="12" r="0.9"/><circle cx="21" cy="18.5" r="0.9"/></svg>',
   mines: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="15" rx="8.5" ry="3.5"/><path d="M3.5 15v1.5c0 2 3.8 3.5 8.5 3.5s8.5-1.5 8.5-3.5V15"/><path d="M12 11.5V9M9 7.5l1.2 1.5M15 7.5l-1.2 1.5"/><circle cx="12" cy="13.8" r="1"/></svg>',
   drones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="10" width="6" height="4.5" rx="1.5"/><path d="M9 11L5.5 8M15 11l3.5-3M9 13.5L5.5 16.5M15 13.5l3.5 3"/><ellipse cx="5" cy="7.5" rx="3" ry="1"/><ellipse cx="19" cy="7.5" rx="3" ry="1"/><ellipse cx="5" cy="17" rx="3" ry="1"/><ellipse cx="19" cy="17" rx="3" ry="1"/><circle cx="12" cy="12.3" r="0.8"/></svg>',
@@ -2417,6 +2421,26 @@ function makeFighterModel(build, accent, shOff = 0) {
     arc.frustumCulled = false; head.add(arc);
     rig.coil = { pulse, arc, glow, y0: ty0 + 0.02, y1: ty0 + 0.17, z: -0.04, t: Math.random(), k: 0 };
   }
+  // the front surface of the head at a height (heads are all different shapes)
+  const headFront = (y, x = 0) => { root.updateMatrixWorld(true); const ms = []; head.traverse(c => { if (c.isMesh && !c.isSprite) ms.push(c); }); const h = new THREE.Raycaster(head.localToWorld(new V3(x, y, 2)), new V3(0, 0, -1).transformDirection(head.matrixWorld)).intersectObjects(ms, false)[0]; return h ? head.worldToLocal(h.point.clone()).z : face; };
+  // Toxic Gas: a slotted mouth vent below the eyes with a faint green glow
+  if (has('gas')) {
+    const my = eyeY - 0.075, mz = headFront(my) + 0.002, gm = wmat(0x8cff3a);
+    mesh(rbox(0.13, 0.06, 0.03, 0.012), dark, head, 0, my, mz);
+    for (let i = 0; i < 3; i++) mesh(rbox(0.09, 0.008, 0.032, 0.002), gm, head, 0, my - 0.018 + i * 0.018, mz + 0.002);
+    for (const sx of [-1, 1]) mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 8), joint, head, sx * 0.075, my, mz).rotation.x = Math.PI / 2;
+    rig.mount.mouth = mark(head, 0, my, mz + 0.04);
+  }
+  // Rhino Horn: a ridged horn rising from the face, sized by the head (rig.hornMat glows red while charging)
+  if (has('horn')) {
+    const S = [0.75, 1, 1.22][hw], hy = eyeY - (has('gas') ? 0.005 : 0.04), hz = headFront(hy) - 0.01, hm = stdMat(0xe8dcc0, { metalness: 0.25, roughness: 0.45 }); rig.hornMat = hm;
+    const g = new THREE.Group(); g.position.set(0, hy, hz); g.rotation.x = 1.3; head.add(g);
+    mesh(new THREE.CylinderGeometry(0.06 * S, 0.075 * S, 0.04 * S, 14), dark, g, 0, 0.01 * S, 0);
+    let y = 0.03 * S, r = 0.055 * S, parent = g;
+    for (let i = 0; i < 4; i++) { const L = (0.07 - i * 0.008) * S, sg = new THREE.Group(); sg.position.y = y; sg.rotation.x = -0.14; parent.add(sg); mesh(new THREE.CylinderGeometry(r * 0.78, r, L, 14), hm, sg, 0, L / 2, 0); const rg = mesh(new THREE.TorusGeometry(r * 0.9, r * 0.08, 5, 14), dark, sg, 0, L * 0.15, 0); rg.rotation.x = Math.PI / 2; parent = sg; y = L; r *= 0.78; }
+    mesh(new THREE.ConeGeometry(r, 0.07 * S, 14), hm, parent, 0, y + 0.035 * S, 0);
+    rig.mount.horn = mark(parent, 0, y + 0.07 * S, 0);
+  }
   // tractor beam: a small dish emitter with a glowing green lens on the brow, just above the eyes
   if (build.ability === 'tractor') {
     // sit flush on the front of the head whatever its shape: cast a ray back at the brow to find the surface
@@ -2939,6 +2963,10 @@ function animateRig(rig, f, dt, time) {
         else if (live) { P.aR.x = P.aL.x = -1.3; P.aR.z = 0.5; P.aL.z = -0.5; P.aR.e = P.aL.e = -0.15; P.bx = 0.2; rate = 40; }
       } else if (W.kind === 'grind') {
         const c = sawChop(t, W), j = Math.sin(t * 40) * 0.06; P.aR.x = c.x + j; P.aL.x = c.x - j; P.aR.e = P.aL.e = c.e; P.aR.z = -0.12; P.aL.z = 0.12; P.bx = c.bx; P.by -= c.dip; rate = c.rate;
+      } else if (W.id === 'horn') {
+        const dash = t >= W.w && t < W.w + W.a; P.bx = dash ? 0.5 : t < W.w ? 0.32 + Math.sin(t * 30) * 0.03 : 0.1; P.aR.x = P.aL.x = dash ? 0.7 : 0.3; P.aR.e = P.aL.e = -0.9; P.aR.z = -0.35; P.aL.z = 0.35; rate = 22;
+      } else if (W.id === 'gas') {
+        P.bx = t >= W.w && t < W.w + W.a ? 0.22 : 0.05;
       } else if (W.id === 'flak') {
         P.bx = t < W.w ? 0.08 : -0.3; P.aR.z = -0.55; P.aL.z = 0.55; P.aR.x = P.aL.x = -0.2;
       } else if (W.id === 'reactor') {
@@ -3009,6 +3037,7 @@ function animateRig(rig, f, dt, time) {
   if (rig.swayY) balanceSway(rig, f, st, dt, time);
   // Phantom's beam flares into a big burst for the jump
   if (rig.flame) { const jb = f && f.jumpT > 0 ? f.jumpT / 0.35 : 0, jet = f && f.jetT > 0 ? 1 : 0; rig.jetK = (rig.jetK || 0) + (jet - (rig.jetK || 0)) * Math.min(1, dt * 8); const jk = rig.jetK; const sy = 0.8 + Math.random() * 0.4 + sp * 0.5 + jb * 2.6 + jk * (2.6 + Math.random() * 0.9); const wd = 1 + jb * 0.9 + jk * 1.4; rig.flame.scale.set(wd, sy, wd); rig.flame.position.y = -0.75 - 0.25 * sy; rig.flame.material.opacity = 0.6 + jk * 0.3; }
+  if (rig.hornMat) { const c = f && f.state === 'weapon' && f.wpn.id === 'horn' ? 0.35 + (f.hornChg || 0) * 1.4 : 0; rig.hornMat.emissive.setRGB(c, c * 0.12, 0); }
   if (rig.flakDoors) { const W = f && f.state === 'weapon' ? f.wpn : null, open = W && W.id === 'flak' && f.t < W.w + W.a + W.r * 0.8 ? 1 : 0; rig.flakOpen = lerp(rig.flakOpen || 0, open, 1 - Math.exp(-(open ? 22 : 8) * dt)); for (const d of rig.flakDoors) d.rotation.x = -1.9 * rig.flakOpen; }
   if (rig.pods) { const open = f && f.state === 'weapon' && f.wpn.id === 'rockets' ? 1 : 0; rig.podOpen = lerp(rig.podOpen || 0, open, 1 - Math.exp(-14 * dt)); for (const p of rig.pods) { p.g.position.y = p.y0 + (p.y1 - p.y0) * rig.podOpen; p.g.visible = rig.podOpen > 0.03; } }
   if (rig.fistFx && rig.fistFx.length) fistAnim(rig, f, dt, time);
@@ -4510,6 +4539,7 @@ class Fighter {
     if (a[0] === 'w') {
       const i = +a[1] - 1, W = this.weapons[i];
       if (!W || this.wcd[i] > 0) return false;
+      if (W.kind === 'horn') { const o = this === game.p1 ? game.p2 : game.p1, d = o ? Math.hypot(o.pos.x - this.pos.x, o.pos.z - this.pos.z) : 99; if (d > W.range + o.radius) { if (this === game.p1) game.popAt(this, 'TOO FAR TO CHARGE · ' + Math.round(d) + ' m', 'note', 0.7); return false; } this.hornChg = 0; this.hornHit = false; this.wIdx = i; }
       this.state = 'weapon'; this.wpn = W; this.t = 0; this.hitDone = false; this.tickT = 0; this.shots = 0; this.attackId++;
       this.wcd[i] = W.cd * this.stats.wcdMul; game.onWeaponStart(this, W); return true;
     }
@@ -4621,6 +4651,7 @@ class Fighter {
       case 'weapon': {
         const W = this.wpn;
         speedMul = 1; turnRate = W.kind === 'beam' || W.kind === 'cone' ? 4.5 : W.kind === 'proj' ? 10 : 14; // beams still sweep slowly; shots and blades track
+        if (W.kind === 'horn') { steer = false; turnRate = this.t < W.w ? 9 : 1.5; game.hornStep(this, opp, dt, inp); break; }
         // Pack a Punch: holding both arm buttons keeps the fist pulled back and charges a bigger punch (up to 1 second)
         if (W.fist === 'piston' && W.side === undefined && inp && inp.holdBoth && this.t >= W.w * 0.85 && this.t < W.w && this.pChg < 1) { this.pChg = Math.min(1, this.pChg + dt / 0.9); this.t = W.w * 0.85; if (this === game.p1 && this.pChg >= 1 && !this._pcFull) { this._pcFull = true; game.popAt(this, 'FULL CHARGE', 'crit', 0.6); } } else this._pcFull = false;
         game.weaponStep(this, opp, dt);
@@ -4770,7 +4801,7 @@ class AIController {
       const clear = !World.losHit(new V3(me.pos.x, me.pos.y + me.rig.chestY, me.pos.z), aimPt(opp), me.radius + 0.1);
       if (!inp.special && opp.state !== 'ko' && Math.random() < L.weapon) {
         const reachM = me.stats.reach + opp.radius;
-        const fits = W => W.kind === 'flak' ? dist < W.range * 0.75 && clear : W.kind === 'mines' ? dist > 2.5 : W.kind === 'drones' ? dist < 20 && !me.drones : W.kind === 'shield' ? (opp.state === 'weapon' || me.hp < me.stats.hp * 0.5) :
+        const fits = W => W.kind === 'horn' ? dist < W.range && dist > 1.6 && clear : W.kind === 'gas' ? dist < W.radius * 2 + 1 : W.kind === 'flak' ? dist < W.range * 0.75 && clear : W.kind === 'mines' ? dist > 2.5 : W.kind === 'drones' ? dist < 20 && !me.drones : W.kind === 'shield' ? (opp.state === 'weapon' || me.hp < me.stats.hp * 0.5) :
           W.kind === 'emp' ? dist < W.radius + opp.radius * 0.5 : W.kind === 'cone' ? dist < W.range && clear : W.kind === 'zap' ? dist < W.range - 0.3 && clear : W.kind === 'melee' || W.kind === 'grind' ? dist < reachM + W.reach :
           W.pull ? dist > 3.5 && dist < W.range && clear : dist > 2.2 && dist < (W.range || (W.proj === 'shell' ? 30 : 14)) && (clear || W.proj === 'rocket');
         const ready = me.weapons.map((W, i) => [W, i]).filter(([W, i]) => me.wcd[i] <= 0 && fits(W));
@@ -4934,6 +4965,7 @@ const Input = {
     const slotW = slot => { const ids = ws.map((W, i) => W.slot === slot ? i : -1).filter(i => i >= 0); return ids.length ? (ids.find(i => !(cd[i] > 0)) ?? ids[0]) + 1 : 0; };
     const pw = (p.has(PAD.head) ? [slotW('head')] : []).concat(p.has(PAD.chest) ? [slotW('chest')] : []);
     return {
+      hold1: h.has(k.w1) || h.has(fr('Numpad1')) || (h.has(PAD.head) && slotW('head') === 1) || (h.has(PAD.chest) && slotW('chest') === 1), hold2: h.has(k.w2) || h.has(fr('Numpad2')) || (h.has(PAD.head) && slotW('head') === 2) || (h.has(PAD.chest) && slotW('chest') === 2), hold3: h.has(k.w3),
       holdL: hl, holdR: hr && !ha, holdAlt: ha && !hr, holdBoth: ((hl || ha) && hr) || (hl && ha),
       mx, mz,
       heavy: both, charged, left: pl && !both && !charged, right: pr && !both && !charged, light: pa && !both && !charged,
@@ -5564,7 +5596,7 @@ const Battle = {
   },
   mountPoints(f, W) {
     const m = f.rig.mount, a = m.arms || {};
-    return { laser: m.eyes, tractor: m.tractor && [m.tractor], reactor: m.chest && [m.chest], tesla: m.crown && [m.crown], rockets: m.rockets, cannon: a.cannon, sniper: a.sniper, flak: m.flak, mines: m.mines && [m.mines] }[W.id] || null;
+    return { laser: m.eyes, tractor: m.tractor && [m.tractor], reactor: m.chest && [m.chest], tesla: m.crown && [m.crown], rockets: m.rockets, cannon: a.cannon, sniper: a.sniper, gas: m.mouth && [m.mouth], horn: m.horn && [m.horn], flak: m.flak, mines: m.mines && [m.mines] }[W.id] || null;
   },
   originOf(f, W, i) {
     f.rig.root.updateMatrixWorld();
@@ -5613,6 +5645,7 @@ const Battle = {
     }
     if (f.hitDone) return; f.hitDone = true;
     if (W.kind === 'flak') return this.flakFire(f, opp, W);
+    if (W.kind === 'gas') return this.gasCloud(f, W);
     if (W.kind === 'mines') { f.mineT = W.dur; f.mineW = W; f.mineLast = null; this.dropMine(f); if (f === this.p1) this.popAt(f, 'MINES ARMED', 'note', 0.7); this.sfx('whoosh'); return; }
     if (W.kind === 'drones') return this.launchDrones(f, W);
     if (W.kind === 'emp') {
@@ -5704,7 +5737,7 @@ const Battle = {
   },
   stepProjectiles(dt) {
     for (const f of [this.p1, this.p2]) if (f) this.mineStep(f, dt);
-    this.stepMines(dt); this.stepDrones(dt);
+    this.stepMines(dt); this.stepDrones(dt); this.stepClouds(dt);
     if (!this.projs) return;
     for (let i = this.projs.length - 1; i >= 0; i--) {
       const P = this.projs[i], T = P.target, W = P.W;
@@ -5732,6 +5765,61 @@ const Battle = {
         this.killProj(i); continue;
       }
       if (P.life <= 0 || P.pos.y < 0 || !World.inBounds(P.pos.x, P.pos.z, -1) || (World.arena.roof && P.pos.y > World.arena.roof)) { if (P.pos.y < 0.1) this.burst(P.pos, W.color, 5, 3); else if (W.proj === 'shell' && P.life > 0) { this.burst(P.pos, W.color, 9, 4); this.flash(P.pos, W.color, 0.6); } this.killProj(i); }
+    }
+  },
+  // Rhino Horn: hold to build the charge (head down, horn glowing), then a straight dash at where they were; the first
+  // contact gores them and knocks them flat. The dash keeps its line, so a sidestep or dodge makes it miss, and a miss stumbles
+  hornStep(f, opp, dt, inp) {
+    const W = f.wpn, t = f.t;
+    if (t < W.w) {
+      if (inp && inp['hold' + ((f.wIdx || 0) + 1)] && t >= W.w * 0.85 && (f.hornChg || 0) < 1) { f.hornChg = Math.min(1, (f.hornChg || 0) + dt / 1.1); f.t = W.w * 0.85; }
+      if (Math.random() < dt * 14) this.burst(f.pos.clone().setY(f.pos.y + 0.05), 0x9a8a70, 1, 2);
+      f.moveVel.multiplyScalar(Math.exp(-10 * dt)); f.hornDir = new V3(opp.pos.x - f.pos.x, 0, opp.pos.z - f.pos.z).normalize();
+      return;
+    }
+    if (t < W.w + W.a) {
+      if (!f._dashSnd) { f._dashSnd = true; this.sfx('whoosh'); SFX.play('clash', 0.25, 0.5); }
+      const sp = 15 * (1 + 0.35 * (f.hornChg || 0)) * TIER.spd[W.tier ?? 1]; f.moveVel.copy(f.hornDir || new V3(Math.sin(f.yaw), 0, Math.cos(f.yaw))).multiplyScalar(sp);
+      if (!f.hornHit && opp.state !== 'ko' && !opp.invuln && Math.hypot(opp.pos.x - f.pos.x, opp.pos.z - f.pos.z) < f.radius + opp.radius + 0.35 * (W.size || 1) && Math.abs(opp.pos.y - f.pos.y) < 1) {
+        f.hornHit = true; const c = f.hornChg || 0, blocked = opp.state === 'block' && this.facing(opp, f) > 0.2;
+        if (!this.shielded(opp)) {
+          this.applyHit(f, opp, { wid: W.id, weapon: true, melee: true, mult: W.mult * (1 + 0.8 * c), kb: W.kb * (1 + 0.5 * c), stun: W.stun, guardBreak: true, heavy: true, stop: 0.14, zone: 'body', color: 0xffe0a0 });
+          if (!blocked && opp.state !== 'ko') { opp.downT = 0.8 + 0.5 * c; opp.vy = 4; opp.air = true; this.popAt(opp, 'GORED', 'crit', 0.8); }
+          this.shake = Math.max(this.shake, 0.6); if (f === this.p1 || opp === this.p1) Input.rumble(1, 0.9, 260);
+        }
+        f.t = W.w + W.a; f.moveVel.multiplyScalar(0.2);
+      }
+      return;
+    }
+    f._dashSnd = false; f.moveVel.multiplyScalar(Math.exp(-12 * dt));
+    if (!f.hornHit && !f._stumbled) { f._stumbled = true; this.popAt(f, 'MISSED', 'note', 0.6); }
+    if (t >= W.w + W.a + W.r) { f.state = f.hornHit ? 'idle' : 'stun'; f.t = 0; f.stunDur = 0.45; f._stumbled = false; f.hornChg = 0; }
+  },
+  // Toxic Gas: a cloud breathed out in front of you; it hangs where it formed and poisons and slows the opponent inside it
+  gasCloud(f, W) {
+    const h = new V3(Math.sin(f.yaw), 0, Math.cos(f.yaw)), R = W.radius, c = f.pos.clone().addScaledVector(h, R * 0.75 + f.radius); c.y = f.pos.y;
+    const g = new THREE.Group(); g.position.copy(c); this.scene.add(g); const puffs = [];
+    if (!this._puffTex) { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); this._puffTex = new THREE.CanvasTexture(cv); }
+    for (let i = 0; i < 30; i++) {
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: this._puffTex, color: new THREE.Color().setHSL(0.25 + rand(-0.03, 0.04), 0.9, rand(0.42, 0.58)), transparent: true, opacity: 0, depthWrite: false }));
+      const a = rand(0, Math.PI * 2), r = Math.sqrt(Math.random()) * R * 0.75; m.position.set(Math.cos(a) * r, rand(0.3, 1.5), Math.sin(a) * r); m.userData = { s: rand(0.9, 1.5) * R * 0.6, sp: rand(-0.6, 0.6), y0: m.position.y, ph: rand(0, 6) };
+      m.scale.setScalar(0.01); g.add(m); puffs.push(m);
+    }
+    (this.clouds = this.clouds || []).push({ owner: f, W, c, g, puffs, t: 0, tick: 0 });
+    const mo = this.originOf(f, W, 0); for (let i = 0; i < 3; i++) this.burst(mo, 0x8cff3a, 8, 3);
+    SFX.noise(1.0, 500, 0.25 * (f === this.p1 ? 1 : this.vol(f.pos)));
+  },
+  stepClouds(dt) {
+    if (!this.clouds) return;
+    for (const C of [...this.clouds]) {
+      C.t += dt; const W = C.W, grow = Math.min(1, C.t / 0.5), fade = Math.max(0, Math.min(1, (W.dur - C.t) / 0.8));
+      for (const m of C.puffs) { const u = m.userData; m.scale.setScalar(Math.max(0.01, u.s * grow * (1 + 0.12 * Math.sin(C.t * 1.5 + u.ph)))); m.material.rotation += u.sp * dt; m.position.y = u.y0 + Math.sin(C.t * 0.8 + u.ph) * 0.12; m.material.opacity = 0.55 * fade; }
+      const foe = C.owner === this.p1 ? this.p2 : this.p1;
+      if (foe && foe.state !== 'ko' && Math.hypot(foe.pos.x - C.c.x, foe.pos.z - C.c.z) < W.radius + foe.radius * 0.5 && foe.pos.y - C.c.y < 2.2 && foe.pos.y > C.c.y - 0.6) {
+        foe.slowT = Math.max(foe.slowT, 0.3);
+        if ((C.tick -= dt) <= 0) { C.tick += 0.25; this.applyHit(C.owner, foe, { wid: W.id, weapon: true, mult: W.mult * 0.25, kb: 0, stun: 0, unblockable: true, quiet: true, energy: 0.2, stop: 0, zone: 'head', color: 0x8cff3a }); if (Math.random() < 0.5) this.burst(aimPt(foe), 0x8cff3a, 2, 1.5); }
+      }
+      if (C.t >= W.dur) { this.scene.remove(C.g); C.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); this.clouds.splice(this.clouds.indexOf(C), 1); }
     }
   },
   // Flak Burst: both pec guns fire a spray of pellets at once. Each pellet is a ray inside the cone; ones that reach the
@@ -5963,6 +6051,7 @@ const Battle = {
   clearWeapons() {
     if (this.projs) while (this.projs.length) this.killProj(this.projs.length - 1);
     while (this.mines && this.mines.length) this.killMine(this.mines[0]);
+    if (this.clouds) { for (const C of this.clouds) { this.scene.remove(C.g); C.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } this.clouds.length = 0; }
     for (const f of [this.p1, this.p2]) if (f) { if (f.drones) this.killDrones(f, false); f.mineT = 0; }
     this.stepTracers(1);
     for (const f of [this.p1, this.p2]) if (f && f.fx) { for (const b of f.fx.beams) b.visible = false; f.fx.cone.visible = false; f.fx.bolt.visible = false; }
