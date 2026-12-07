@@ -1010,7 +1010,7 @@ const STAT_VIEW = [
 const WEAPON_GROUPS = [
   { slot: 'head',  label: 'Head',     effect: 'Eyes and coil', color: '#ff6b6b' },
   { slot: 'chest', label: 'Torso', effect: 'Reactor and rockets', color: '#7fd8ff' },
-  { slot: 'arms',  label: 'Fists',    effect: 'Cannons, saws or rifle', color: '#ffb547' },
+  { slot: 'arms',  label: 'Fists',    effect: 'Guns, blades, grabbers and gauntlets', color: '#ffb547' },
 ];
 const WEAPONS = [
   { id: 'laser',   slot: 'head',  name: 'Laser Eyes',      desc: 'Beams fire straight from the eyes and burn the target at long range.', cd: 7,  w: 0.25, a: 0.6,  r: 0.25, move: 0.5,  kind: 'beam',  from: 'eyes',  tick: 0.1,  mult: 0.8, kb: 0.4, range: 14, color: 0xff3b3b },
@@ -1019,13 +1019,30 @@ const WEAPONS = [
   { id: 'rockets', slot: 'chest', name: 'Shoulder Rockets', desc: 'Launchers rise out of the shoulder pads and fire four homing rockets.', cd: 10, w: 0.35, a: 0.45, r: 0.3, move: 0.6, kind: 'proj', proj: 'rocket', count: 4, speed: 12, mult: 1.1, kb: 4, homing: 2.4, color: 0xffb547, ui: 0xa6f03c },
   { id: 'cannon',  slot: 'arms',  name: 'Hand Cannons',    desc: 'Forearm cannons that fire where your mouse points. Click (or hold) the left mouse button to fire the arms in turn, or J/K for one arm: light arms spray fast, weak shells, heavy arms fire slow, devastating ones. Both mouse buttons together fire a powerful double blast.', cd: 6, w: 0.45, a: 0.04, r: 0.35, move: 1, kind: 'proj', proj: 'shell', count: 2, speed: 22, mult: 0.9, kb: 13, stun: 0.45, color: 0xffd27a, ui: 0xffe14d },
   { id: 'saws',    slot: 'arms',  name: 'Chainsaw Arms',   desc: 'Forearm chainsaws. J or K jabs with that arm; both together grind with both saws.', cd: 8, w: 0.2, a: 0.8, r: 0.3, move: 0.55, kind: 'grind', tick: 0.1, reach: 0.45, mult: 0.11, stun: 0.12, color: 0xff9f43, ui: 0xc3cbd8 },
+  { id: 'flail',   slot: 'arms',  name: 'Ball & Chain',    desc: 'A spiked ball on a chain swings from each forearm. Slow, heavy swings that reach far and hit all around you, even behind. One arm swings one ball; both arms together whirl both for a huge hit.', w: 0.34, a: 0.2, r: 0.42, move: 0.55, kind: 'melee', fist: 'flail', reach: 1.4, arc: -0.45, mult: 1.6, kb: 13, stun: 0.45, scales: true, color: 0xc9ced8, ui: 0xd6dbe4 },
+  { id: 'claws',   slot: 'arms',  name: 'Claws',           desc: 'Three-fingered grabbing claws. One arm slashes; both arms together grab the opponent (straight through a block), crush them and throw them.', w: 0.16, a: 0.1, r: 0.35, move: 0.7, kind: 'melee', fist: 'claw', reach: 0.3, arc: 0.45, mult: 0.55, kb: 4, stun: 0.2, grab: { dur: 0.55, dps: 0.6, throwMult: 1.4, throwKb: 17, lift: 0.6 }, scales: true, color: 0xe6e9ef, ui: 0xf2b8a0 },
+  { id: 'static',  slot: 'arms',  name: 'Static Fists',    desc: 'Coil-wrapped fists that punch fast and build static on whatever they hit. Every third charge discharges in a shock that stuns. Both arms together add two charges at once.', w: 0.07, a: 0.07, r: 0.16, move: 0.85, kind: 'melee', fist: 'static', reach: 0.15, arc: 0.4, mult: 0.7, kb: 4, stun: 0.12, charge: 2, scales: true, color: 0x5cc8ff },
+  { id: 'piston',  slot: 'arms',  name: 'Pack a Punch',    desc: 'Hydraulic gauntlets: the fist pulls back into the arm, then blasts out in a huge punch. Hold both arm buttons to keep it pulled back and charge an even bigger one.', w: 0.3, a: 0.08, r: 0.35, move: 0.45, kind: 'melee', fist: 'piston', reach: 0.7, arc: 0.55, mult: 1.9, kb: 18, stun: 0.4, scales: true, color: 0xffb547, ui: 0xffa040 },
+  { id: 'tentacles', slot: 'arms', name: 'Tentacles',      desc: 'Long tentacles in place of the forearms. One lashes out at range; both together grab and choke, then throw. They snatch slower shots out of the air and crush them, and while you block they catch a swinging arm for a counter that can\'t be escaped.', w: 0.18, a: 0.16, r: 0.38, move: 0.7, kind: 'melee', fist: 'tentacle', reach: 1.6, arc: 0.5, mult: 0.5, kb: 2, stun: 0.2, grab: { dur: 1.2, dps: 0.9, throwMult: 1.1, throwKb: 15, lift: 0.9 }, catchCap: 1.6, scales: true, color: 0x9a5cff, ui: 0xb488ff },
   { id: 'sniper',  slot: 'arms',  name: 'Sniper Rifle',    desc: 'A scoped long-barrel rifle. Hard-hitting shots, strongest from range, with big head-shot damage. Heavy recoil and one round every 3.5 seconds (the rifle butt strikes while it reloads). C (D-pad right) looks through the scope.', cd: 3.5, w: 0.1, a: 0.02, r: 0.5, move: 0.75, kind: 'proj', proj: 'slug', count: 1, speed: 120, mult: 1.9, kb: 9, stun: 0.3, headMul: 1.6, color: 0xfff1c2, ui: 0x8fe3ff },
 ];
 const WEAPON = Object.fromEntries(WEAPONS.map(w => [w.id, w]));
 const MAX_WEAPONS = 2;
 const EMP_DUR = 2.4; // how long the Tesla dome stays up around its fighter
 // cannons and saws replace a forearm. One of them goes on both arms; two different ones go one per arm
-const ARM_SWAP = ['cannon', 'saws', 'sniper'];
+const ARM_SWAP = ['cannon', 'saws', 'sniper', 'flail', 'claws', 'static', 'piston', 'tentacles'];
+// weapons marked scales: true change with the weight of the part they are fitted to (arms for fists, middle for torso weapons,
+// head size for head weapons): light ones are smaller, quicker and hit softer, heavy ones bigger, slower and harder
+const TIER = { size: [0.8, 1, 1.3], spd: [1.25, 1, 0.8], dmg: [0.8, 1, 1.3] };
+function tierW(W, k) {
+  if (!W || !W.scales || k === undefined) return W;
+  const S = TIER.size[k], V = TIER.spd[k], D = TIER.dmg[k], o = Object.assign({}, W, { w: W.w / V, a: W.a / V, r: W.r / V, mult: (W.mult || 0) * D, kb: (W.kb || 0) * D, tier: k });
+  for (const key of ['reach', 'radius', 'range', 'size']) if (W[key]) o[key] = W[key] * S;
+  if (W.grab) o.grab = Object.assign({}, W.grab, { dur: W.grab.dur / V, dps: W.grab.dps * D, throwMult: W.grab.throwMult * D, throwKb: W.grab.throwKb * D });
+  if (W.catchCap) o.catchCap = W.catchCap * [0.65, 1, 1.6][k];
+  return o;
+}
+const TIER_OF = { light: 0, middle: 1, heavy: 2 };
 // sniper rifle: one round, SNIPER.reload seconds between shots for the whole fighter (both rifles share it). Shots under near m do
 // nearMul of the damage, full damage from full m out. The scope narrows the view to fov degrees; the mouse (or right stick) swings it
 // up to yawR / pitchR radians either side of where it started
@@ -1061,6 +1078,11 @@ const WEAPON_ICON = {
   reactor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5V9M4.6 16.3l4.8-2.8M19.4 16.3l-4.8-2.8"/></svg>',
   rockets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c2.8 2.4 3.8 5.8 3.8 9.5v4H8.2v-4c0-3.7 1-7.1 3.8-9.5z"/><path d="M8.2 12.5L5 16.5v2.5l3.2-1.4M15.8 12.5l3.2 4v2.5l-3.2-1.4"/><path d="M10.4 19l1.6 3 1.6-3"/><circle cx="12" cy="9" r="1.4"/></svg>',
   cannon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8.5" width="11" height="7" rx="2"/><rect x="13.5" y="6.5" width="4.5" height="11" rx="1.5"/><path d="M20.5 8.5l1.5-1M21 12h1.5M20.5 15.5l1.5 1"/></svg>',
+  flail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4l2 2M6.5 7.5l2 2M10 11l1.5 1.5"/><circle cx="16" cy="16" r="4.2"/><path d="M16 9.8v1.8M22.2 16h-1.8M16 22.2v-1.8M9.8 16h1.8M20.4 11.6l-1.3 1.3M20.4 20.4l-1.3-1.3M11.6 20.4l1.3-1.3"/></svg>',
+  claws: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2.5" width="8" height="6" rx="2"/><path d="M9 8.5c-3 2-4 5-3 9l2 3M12 8.5v8l-1 4M15 8.5c3 2 4 5 3 9l-2 3"/></svg>',
+  static: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="12" height="9" rx="2.5"/><path d="M8 9V6.5M11 9V5.5M14 9V6.5M17 13h2M13.5 1.5L11 5h3l-2.5 3.5"/><path d="M4 21l2.5-2.5M19.5 18.5L21 21"/></svg>',
+  piston: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="8" height="8" rx="1.5"/><path d="M10 12h4"/><rect x="14" y="7" width="7.5" height="10" rx="2"/><path d="M5 8V6M7 8V6M18 17v-3"/></svg>',
+  tentacles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3c0 4 4 4 4 8s-4 5-3 8 4 2 4 0"/><path d="M14 3c0 3 5 3 5 7s-5 4-4 7 4 3 5 1"/><circle cx="9" cy="10" r="0.6"/><circle cx="17" cy="10" r="0.6"/></svg>',
   sniper: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 14.5h4l1.5-2h9.5M16.5 12.5h6"/><rect x="5" y="12.5" width="7" height="4" rx="1"/><path d="M8 16.5v3.5h2.5"/><rect x="6.5" y="6.5" width="8" height="3" rx="1.5"/><path d="M8.5 9.5v3M12.5 9.5v3M21 11v3"/></svg>',
   saws: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.0 5.0 L17.3 3.5 L16.1 6.3 L21.3 8.2 L18.7 9.8 L21.7 14.4 L18.7 14.2 L18.5 19.6 L16.1 17.7 L12.8 22.0 L12.0 19.0 L6.7 20.5 L7.9 17.7 L2.7 15.8 L5.3 14.2 L2.3 9.6 L5.3 9.8 L5.5 4.4 L7.9 6.3 L11.2 2.0Z"/><circle cx="12" cy="12" r="2.4"/></svg>',
 };
@@ -1078,6 +1100,11 @@ const ARM_SINGLE = {
   cannon: { count: 1, w: 0.03, a: 0.02, r: 0.12, mult: 0.27, kb: 3, stun: 0 },
   saws:   { w: 0.16, a: 0.36, r: 0.2, mult: 0.12, stun: 0.08 },
   sniper: {},
+  flail:  { w: 0.26, a: 0.16, r: 0.32, mult: 0.8, kb: 8, stun: 0.25 },
+  claws:  { mult: 0.45, kb: 3, stun: 0.15, grab: null },
+  static: { w: 0.06, a: 0.06, r: 0.13, mult: 0.42, kb: 2.5, stun: 0.08, charge: 1 },
+  piston: { w: 0.24, a: 0.07, r: 0.28, mult: 1.0, kb: 11, stun: 0.25 },
+  tentacles: { w: 0.14, a: 0.12, r: 0.3, mult: 0.5, kb: 6, stun: 0.18, grab: null },
 };
 const armVariant = (W, side) => side < 0 ? W : Object.assign({}, W, ARM_SINGLE[W.id], { side });
 // the key shown for a weapon: arm weapons use J and K, the rest are numbered in the order they were added
@@ -2507,6 +2534,91 @@ function makeFighterModel(build, accent, shOff = 0) {
       mesh(new THREE.CircleGeometry(sr * 1.0, 18), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff4a3a).multiplyScalar(1.6) }), wg, 0, -L * 0.456, sz).rotation.x = Math.PI / 2;
       (rig.mount.arms.sniper = rig.mount.arms.sniper || [])[ai] = mark(wg, 0, -L * 1.1, 0);
       arm.fist.position.set(0, -L * 1.0, 0);
+    } else if (FW === 'flail') {
+      // armoured cuff with a swivel, a chain and a spiked ball; the chain group swings out and whirls (fistAnim)
+      const hv = vr * 1.05, tt = T.id === 'titan' ? 1.1 : 1;
+      mesh(new THREE.CylinderGeometry(hv, hv * 1.12, Lw * 0.42, 18), topM, wg, 0, -Lw * 0.24, 0);
+      for (const y of [0.1, 0.38]) { const rg = mesh(new THREE.TorusGeometry(hv * 1.1, 0.012, 6, 22), gT, wg, 0, -Lw * y, 0); rg.rotation.x = Math.PI / 2; }
+      mesh(new THREE.SphereGeometry(hv * 0.72, 14, 10), joint, wg, 0, -Lw * 0.47, 0);
+      const fg = new THREE.Group(); fg.position.set(0, -Lw * 0.5, 0); wg.add(fg);
+      const len = [0.5, 0.68, 0.88][tw2] * tt, n = Math.round(len / 0.06), lr = [0.018, 0.022, 0.03][tw2];
+      for (let i = 0; i < n; i++) { const l = mesh(new THREE.TorusGeometry(lr, lr * 0.32, 5, 10), steelW, fg, 0, -(i + 0.5) * len / n, 0); l.rotation.y = i % 2 ? Math.PI / 2 : 0; }
+      const br = [0.1, 0.13, 0.18][tw2] * tt, ball = new THREE.Group(); ball.position.y = -len - br * 0.85; fg.add(ball);
+      mesh(new THREE.SphereGeometry(br, 18, 14), dark, ball);
+      const eq = mesh(new THREE.TorusGeometry(br * 1.01, br * 0.07, 6, 24), gT, ball); eq.rotation.x = Math.PI / 2;
+      const up = new V3(0, 1, 0);
+      for (let i = 0; i < 14; i++) { const yy = 1 - (i + 0.5) / 7, rr = Math.sqrt(Math.max(0, 1 - yy * yy)), a = i * 2.4, dv = new V3(Math.cos(a) * rr, yy, Math.sin(a) * rr).normalize();
+        const c = mesh(new THREE.ConeGeometry(br * 0.2, br * 0.55, 6), edge, ball, dv.x * br, dv.y * br, dv.z * br); c.quaternion.setFromUnitVectors(up, dv); }
+      (rig.fistFx = rig.fistFx || []).push({ id: 'flail', side: ai, dir: s || 1, g: fg });
+      arm.fist.position.set(0, -Lw * 0.5, 0);
+    } else if (FW === 'claws') {
+      // a wrist housing with three hinged, two-jointed claw fingers round a palm
+      const hv = vr * 1.08;
+      mesh(new THREE.CylinderGeometry(hv, hv * 1.05, Lw * 0.4, 18), topM, wg, 0, -Lw * 0.22, 0);
+      const rg = mesh(new THREE.TorusGeometry(hv * 1.07, 0.012, 6, 22), gT, wg, 0, -Lw * 0.3, 0); rg.rotation.x = Math.PI / 2;
+      mesh(new THREE.CylinderGeometry(hv * 0.95, hv * 0.75, Lw * 0.1, 18), joint, wg, 0, -Lw * 0.46, 0);
+      const fl = Lw * [0.34, 0.38, 0.42][tw2], fw = hv * 0.42, fingers = [];
+      for (let k = 0; k < 3; k++) {
+        const fg = new THREE.Group(); fg.position.set(0, -Lw * 0.5, 0); fg.rotation.y = k * Math.PI * 2 / 3 + (s < 0 ? Math.PI / 3 : 0); wg.add(fg);
+        const pv = new THREE.Group(); pv.position.set(0, 0, hv * 0.62); fg.add(pv); fingers.push(pv);
+        mesh(new THREE.SphereGeometry(fw * 0.55, 10, 8), joint, pv);
+        mesh(rbox(fw, fl * 0.55, fw * 0.8, fw * 0.25), topM, pv, 0, -fl * 0.28, 0);
+        const g2 = new THREE.Group(); g2.position.y = -fl * 0.55; g2.rotation.x = 0.55; pv.add(g2);
+        mesh(new THREE.SphereGeometry(fw * 0.42, 10, 8), joint, g2);
+        mesh(rbox(fw * 0.8, fl * 0.42, fw * 0.65, fw * 0.2), dark, g2, 0, -fl * 0.2, 0);
+        const tip = mesh(new THREE.ConeGeometry(fw * 0.36, fl * 0.3, 8), edge, g2, 0, -fl * 0.52, 0); tip.rotation.x = Math.PI;
+        mesh(rbox(0.008, fl * 0.4, fw * 0.5, 0.003), gT, pv, fw * 0.51, -fl * 0.28, 0);
+      }
+      (rig.fistFx = rig.fistFx || []).push({ id: 'claws', side: ai, fingers });
+      arm.fist.position.set(0, -Lw * 0.5 - fl * 0.6, 0);
+    } else if (FW === 'static') {
+      // a gauntlet wound with glowing coils, and a knuckle plate bristling with electrode prongs
+      const hv = vr * 1.1, gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x5cc8ff) }), base = new THREE.Color(0x5cc8ff);
+      mesh(new THREE.CylinderGeometry(hv * 0.92, hv, Lw * 0.44, 18), topM, wg, 0, -Lw * 0.23, 0);
+      for (let i = 0; i < 4; i++) { const c = mesh(new THREE.TorusGeometry(hv * 1.02, hv * 0.09, 6, 20), gm, wg, 0, -Lw * (0.1 + i * 0.075), 0); c.rotation.x = Math.PI / 2; }
+      const kn = fistR * 1.25 + hv * 0.3;
+      mesh(rbox(kn * 1.7, kn * 1.2, kn * 1.5, kn * 0.3), dark, wg, 0, -Lw * 0.5 - kn * 0.55, 0);
+      for (let i = 0; i < 4; i++) { const x = (i - 1.5) * kn * 0.42; mesh(new THREE.CylinderGeometry(kn * 0.07, kn * 0.09, kn * 0.5, 8), edge, wg, x, -Lw * 0.5 - kn * 1.3, kn * 0.15); mesh(new THREE.SphereGeometry(kn * 0.11, 8, 6), gm, wg, x, -Lw * 0.5 - kn * 1.56, kn * 0.15); }
+      for (const sx of [-1, 1]) mesh(rbox(0.012, Lw * 0.3, hv * 0.6, 0.004), gm, wg, sx * hv * 0.98, -Lw * 0.24, 0);
+      (rig.fistFx = rig.fistFx || []).push({ id: 'static', side: ai, mat: gm, base });
+      arm.fist.position.set(0, -Lw * 0.5 - kn * 1.2, 0);
+    } else if (FW === 'piston') {
+      // a hydraulic sleeve with a piston rod; the fist block slides back into the sleeve and blasts out (fistAnim)
+      const hv = vr * 1.25, L = Lw * 0.58;
+      mesh(new THREE.CylinderGeometry(hv, hv * 1.08, L * 0.85, 20), topM, wg, 0, -L * 0.42, 0);
+      for (const sx of [-1, 1]) { mesh(new THREE.CylinderGeometry(hv * 0.18, hv * 0.18, L * 0.7, 10), joint, wg, sx * hv * 1.08, -L * 0.42, 0); mesh(rbox(0.012, L * 0.5, hv * 0.5, 0.004), gT, wg, sx * hv * 1.02, -L * 0.42, hv * 0.3); }
+      for (let i = 0; i < 3; i++) mesh(rbox(hv * 1.2, 0.012, hv * 0.12, 0.003), dark, wg, 0, -L * (0.25 + i * 0.12), hv * 1.02);
+      const rg = new THREE.CylinderGeometry(hv * 0.32, hv * 0.32, 1, 12); rg.translate(0, -0.5, 0);
+      const rod = mesh(rg, steelW, wg, 0, -L * 0.8, 0);
+      const head = new THREE.Group(); head.position.y = -L; wg.add(head);
+      const fb = Math.max(fistR * 1.4, hv * 1.05);
+      mesh(rbox(fb * 2, fb * 1.5, fb * 1.8, fb * 0.35), topM, head, 0, -fb * 0.75, 0);
+      for (let i = 0; i < 4; i++) mesh(rbox(fb * 0.4, fb * 0.3, fb * 1.6, fb * 0.12), dark, head, (i - 1.5) * fb * 0.47, -fb * 1.55, 0);
+      mesh(rbox(fb * 1.6, 0.012, fb * 1.84, 0.004), gT, head, 0, -fb * 0.4, 0);
+      (rig.fistFx = rig.fistFx || []).push({ id: 'piston', side: ai, head, rod, top: -L * 0.8, L });
+      rod.scale.y = L * 0.2;
+      arm.fist.position.set(0, -L - fb, 0);
+    } else if (FW === 'tentacles') {
+      // a cuff, then a chain of tapering rubbery segments with armoured bands, ending in a small pincer; each segment bends
+      // a little so the whole tentacle curls (fistAnim)
+      const hv = vr * 1.05, n = [7, 8, 10][tw2], segL = Lw * [0.2, 0.22, 0.24][tw2], r0 = hv * 0.75;
+      const skin = stdMat(0x2b2433, { metalness: 0.35, roughness: 0.5 }); rig.mats.push(skin);
+      mesh(new THREE.CylinderGeometry(hv, hv * 1.1, Lw * 0.36, 18), topM, wg, 0, -Lw * 0.2, 0);
+      const rg = mesh(new THREE.TorusGeometry(hv * 1.08, 0.013, 6, 22), gT, wg, 0, -Lw * 0.3, 0); rg.rotation.x = Math.PI / 2;
+      const root = new THREE.Group(); root.position.y = -Lw * 0.38; wg.add(root);
+      let parent = root; const segs = [];
+      for (let i = 0; i < n; i++) {
+        const r = r0 * (1 - i / n * 0.62), g = new THREE.Group(); g.position.y = i ? -segL : 0; parent.add(g); segs.push(g);
+        mesh(new THREE.SphereGeometry(r, 12, 8), skin, g);
+        mesh(new THREE.CylinderGeometry(r * 0.88, r, segL, 12), skin, g, 0, -segL / 2, 0);
+        if (i % 2 === 0) { const b = mesh(new THREE.TorusGeometry(r * 0.98, r * 0.16, 6, 16), topM, g, 0, -segL * 0.5, 0); b.rotation.x = Math.PI / 2; }
+        if (i % 3 === 1) mesh(new THREE.SphereGeometry(r * 0.22, 8, 6), gT, g, 0, -segL * 0.5, r * 0.85);
+        parent = g;
+      }
+      const tipR = r0 * 0.38;
+      for (const sx of [-1, 1]) { const c = mesh(new THREE.ConeGeometry(tipR * 0.5, tipR * 2.4, 6), edge, parent, sx * tipR * 0.5, -segL - tipR, 0); c.rotation.z = Math.PI - sx * 0.35; }
+      (rig.fistFx = rig.fistFx || []).push({ id: 'tentacles', side: ai, dir: s || 1, root, segs });
+      arm.fist.position.set(0, -Lw * 0.38 - n * segL * 0.7, 0);
     } else {
       const BL = Lw * [1.3, 1.2, 0.95][tw2], bw = vr * 1.45, t = Math.max(0.018, vr * 0.2), y0 = -Lw * 0.42, h = bw / 2;
       // rounded engine housing with glowing rings, an exhaust and a pull handle
@@ -2565,6 +2677,44 @@ function makeFighterModel(build, accent, shOff = 0) {
   root.traverse(o => { if (o.isSprite) o.castShadow = false; else if (o.isGroup) mergeGroup(o); });
   rig.pose = newPose();
   return rig;
+}
+// fist weapons move on their own: the flail's chain swings out and whirls, claws open and close, static coils flicker,
+// the piston fist pulls back and blasts out, tentacles sway, reach out to lash and curl round a grabbed opponent
+function fistAnim(rig, f, dt, time) {
+  const st = f ? f.state : 'idle', t = f ? f.t : 0, k = Math.min(1, dt * 14);
+  const act = (id, side) => { if (!f || st !== 'weapon') return null; for (const X of [f.wpn, f.wpn2]) if (X && X.id === id && (X.side === undefined || X.side === side)) return X; return null; };
+  for (const F of rig.fistFx) {
+    const X = act(F.id, F.side), wind = X && t < X.w, live = X && t >= X.w && t < X.w + X.a + X.r * 0.6;
+    if (F.id === 'flail') {
+      F.spin = (F.spin || 0) + dt * 20;
+      if (X) { const ext = wind ? 0.9 : live ? 1.5 : 0.6; F.g.rotation.z += (ext * F.dir - F.g.rotation.z) * k; F.g.rotation.y = F.spin; }
+      else {
+        // at rest the chain hangs straight down whichever way the arm points, swaying a little
+        F.g.parent.updateWorldMatrix(true, false);
+        const q = F.g.parent.getWorldQuaternion(new THREE.Quaternion()).invert(), down = new V3(Math.sin(time * 2 + F.side) * 0.12, -1, Math.cos(time * 1.7) * 0.08).normalize().applyQuaternion(q);
+        F.g.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(new V3(0, -1, 0), down), Math.min(1, dt * 8));
+      }
+    } else if (F.id === 'claws') {
+      const want = st === 'grab' ? 0.35 : X ? (wind ? -0.75 : 0.25) : -0.12 + Math.sin(time * 1.5 + F.side) * 0.05;
+      for (const p of F.fingers) p.rotation.x += (want - p.rotation.x) * k;
+    } else if (F.id === 'static') {
+      const n = f && f.state === 'weapon' && X ? 2.6 : 1.1 + Math.sin(time * 9 + F.side * 2) * 0.25 + (Math.random() < 0.04 ? 1.2 : 0);
+      F.mat.color.copy(F.base).multiplyScalar(n);
+    } else if (F.id === 'piston') {
+      const want = X ? (wind ? F.L * 0.6 : live ? F.L * 1.45 : F.L) : F.L;
+      F.head.position.y += (-want - F.head.position.y) * Math.min(1, dt * (live ? 40 : 12));
+      F.rod.scale.y = Math.max(0.01, F.top - F.head.position.y);
+    } else if (F.id === 'tentacles') {
+      const grab = st === 'grab', n = F.segs.length;
+      const sc = X ? (wind ? 0.85 : live ? 1.9 : 1.2) : grab ? 1.15 : 1;
+      F.root.scale.y += (sc - F.root.scale.y) * Math.min(1, dt * (live ? 30 : 10));
+      F.segs.forEach((g, i) => {
+        const wx = grab ? 0.3 : X && live ? 0.02 : X ? -0.25 : Math.sin(time * 2.2 + i * 0.7 + F.side * 2) * 0.22;
+        const wz = grab ? 0 : X ? 0 : Math.cos(time * 1.7 + i * 0.6 + F.side) * 0.16 * F.dir;
+        g.rotation.x += (wx - g.rotation.x) * k; g.rotation.z += (wz - g.rotation.z) * k;
+      });
+    }
+  }
 }
 /* swing trail: a ribbon that follows a fist and fades out */
 function makeTrail(scene, color) {
@@ -2733,6 +2883,8 @@ function animateRig(rig, f, dt, time) {
       } else if (W.id === 'tesla') {
         P.aR.x = P.aL.x = -2.6; P.aR.e = P.aL.e = -0.4; P.aR.z = -0.3; P.aL.z = 0.3;
       } else if (W.slot === 'head') { P.bx = 0.1; }
+    } else if (st === 'grab') {
+      P.aR.x = P.aL.x = -1.45; P.aR.e = P.aL.e = -0.45; P.aR.z = -0.3; P.aL.z = 0.3; P.bx = -0.06; rate = 16;
     } else if (st === 'kick') {
       // each bottom kicks its own way: legs snap a front kick, hover spins, rollers and treads ram, the serpent whips its tail
       const tm = f.timing('kick'), wind = t < tm.w - SWING_LEAD, hit = !wind && t < tm.w + tm.a + tm.r * 0.4;
@@ -2795,6 +2947,7 @@ function animateRig(rig, f, dt, time) {
   // Phantom's beam flares into a big burst for the jump
   if (rig.flame) { const jb = f && f.jumpT > 0 ? f.jumpT / 0.35 : 0, jet = f && f.jetT > 0 ? 1 : 0; rig.jetK = (rig.jetK || 0) + (jet - (rig.jetK || 0)) * Math.min(1, dt * 8); const jk = rig.jetK; const sy = 0.8 + Math.random() * 0.4 + sp * 0.5 + jb * 2.6 + jk * (2.6 + Math.random() * 0.9); const wd = 1 + jb * 0.9 + jk * 1.4; rig.flame.scale.set(wd, sy, wd); rig.flame.position.y = -0.75 - 0.25 * sy; rig.flame.material.opacity = 0.6 + jk * 0.3; }
   if (rig.pods) { const open = f && f.state === 'weapon' && f.wpn.id === 'rockets' ? 1 : 0; rig.podOpen = lerp(rig.podOpen || 0, open, 1 - Math.exp(-14 * dt)); for (const p of rig.pods) { p.g.position.y = p.y0 + (p.y1 - p.y0) * rig.podOpen; p.g.visible = rig.podOpen > 0.03; } }
+  if (rig.fistFx && rig.fistFx.length) fistAnim(rig, f, dt, time);
   if (rig.saws && rig.saws.length) { const rev = f && f.state === 'weapon' && (f.wpn.id === 'saws' || (f.wpn2 && f.wpn2.id === 'saws')); rig.sawT = (rig.sawT || 0) + dt * (rev ? 3.5 : 0.25); for (const sw of rig.saws) sawPlace(sw, rig.sawT * sw.step); }
   if (rig.coil) {
     const c = rig.coil; c.t = (c.t + dt * 1.7) % 1;
@@ -3343,7 +3496,7 @@ function renderAbilities() {
 }
 function renderWeapons() {
   const full = build.weapons.length >= MAX_WEAPONS;
-  $('secDesc').textContent = `Add up to ${MAX_WEAPONS} weapons to your build. Head and torso weapons fire with ${Keys.of('w1')} and ${Keys.of('w2')} and each has its own cooldown.` + ' Cannons, saws and the sniper rifle replace your forearms and your punches. Pick one to fit it on both arms, or two to fit one on each: the first goes on your left arm (J), the second on your right (K).' + (full ? ' To swap one, tap a chosen weapon to remove it first.' : '');
+  $('secDesc').textContent = `Add up to ${MAX_WEAPONS} weapons to your build. Head and torso weapons fire with ${Keys.of('w1')} and ${Keys.of('w2')} and each has its own cooldown.` + ' Fist weapons replace your forearms and your punches. Pick one to fit it on both arms, or two to fit one on each: the first goes on your left arm (J), the second on your right (K).' + (full ? ' To swap one, tap a chosen weapon to remove it first.' : '');
   const W = $('weights'); W.innerHTML = '';
   for (const grp of WEAPON_GROUPS) {
     const col = document.createElement('div'); col.className = 'wcol'; col.style.setProperty('--wc', grp.color);
@@ -4199,7 +4352,10 @@ class Fighter {
     this.special = SPECIALS[partById('top', build.top).w];
     this.kick = kickFor(build);
     const ws = (cleanWeapons(build.weapons) || []).map(id => WEAPON[id]);
-    const AW = armLoadout(ws.map(W => W.id)); this.armW = AW && AW.map(id => WEAPON[id]); this.armWpn = this.armW && this.armW[1]; this.weapons = ws.filter(W => W.slot !== 'arms');
+    const AW = armLoadout(ws.map(W => W.id)); this.armW = AW && AW.map(id => WEAPON[id]); this.armWpn = this.armW && this.armW[1];
+    // how big the fitted weapons are, from the weight of the part each one mounts on
+    this.tier = { arms: TIER_OF[partById('top', build.top).w] ?? 1, chest: TIER_OF[partById('middle', build.middle).w] ?? 1, head: (headById(build.head) || { size: 1 }).size ?? 1 };
+    this.weapons = ws.filter(W => W.slot !== 'arms').map(W => tierW(W, this.tier[W.slot]));
     this.ability = ABILITY[build.ability] || null;
     this.radius = this.stats.radius;
     this.pos = this.rig.root.position;
@@ -4212,7 +4368,7 @@ class Fighter {
     this.state = 'idle'; this.t = 0; this.knock.set(0, 0, 0); this.moveVel.set(0, 0, 0); this.vy = 0; this.air = false;
     this.dodgeCdT = 0; this.fortifyT = 0; this.buffer = null; this.invuln = false; this.attackId = 0; this.punchSide = 0;
     this.hitDone = false; this.blockHeld = false; this.flash = 0; this.speedNow = 0; this.stunDur = 0;
-    this.wcd = [0, 0, 0]; this.heat = 0; this.heatT = 0; this.overheat = false; this.abCd = 0; this.abOn = false; this.abDry = false; this.abFuel = this.ability ? this.ability.dur || 0 : 0; this.jetT = 0; this.empField = null; this.wpn = null; this.burnT = 0; this.burnDps = 0; this.burnBy = null; this.slowT = 0; this.wShieldT = 0; this.tickT = 0; this.shots = 0; this.rifleT = 0;
+    this.wcd = [0, 0, 0]; this.heat = 0; this.heatT = 0; this.overheat = false; this.abCd = 0; this.abOn = false; this.abDry = false; this.abFuel = this.ability ? this.ability.dur || 0 : 0; this.jetT = 0; this.empField = null; this.wpn = null; this.burnT = 0; this.burnDps = 0; this.burnBy = null; this.slowT = 0; this.wShieldT = 0; this.tickT = 0; this.shots = 0; this.rifleT = 0; this.grab = null; this.grabbedBy = null; this.downT = 0; this.staticN = 0; this.staticT = 0; this.catchCd = 0; this.counterCd = 0; this.pChg = 0;
     this.rig.root.rotation.y = yaw; this.rig.shield.visible = false; this.rig.bubble.visible = false;
   }
   // part damage: how worn a part is, 0 (fresh) to 1 (wrecked once it has soaked its share of max health)
@@ -4237,9 +4393,10 @@ class Fighter {
     if (side >= 0) this.punchSide = side;
     const [Wr, Wl] = this.armW, mixed = Wr !== Wl;
     this.state = 'weapon'; this.t = 0; this.hitDone = false; this.tickT = 0; this.shots = 0; this.attackId++; this.wpn2 = null;
-    if (side >= 0) this.wpn = armVariant(this.armW[side], side);
-    else if (!mixed) this.wpn = Wl;
-    else { const up = W => Object.assign(W, { mult: W.mult * 1.2, kb: W.kb * 1.5, both: true }); this.wpn = up(armVariant(Wl, 1)); this.wpn2 = up(armVariant(Wr, 0)); this.s2 = { hitDone: false, tickT: 0, shots: 0 }; }
+    const tk = this.tier.arms; this.pChg = 0;
+    if (side >= 0) this.wpn = tierW(armVariant(this.armW[side], side), tk);
+    else if (!mixed) this.wpn = tierW(Wl, tk);
+    else { const up = W => Object.assign(W, { mult: W.mult * 1.2, kb: W.kb * 1.5, both: true }); this.wpn = up(tierW(armVariant(Wl, 1), tk)); this.wpn2 = up(tierW(armVariant(Wr, 0), tk)); this.s2 = { hitDone: false, tickT: 0, shots: 0 }; }
     if (this.wpn.id === 'sniper' || (this.wpn2 && this.wpn2.id === 'sniper')) this.rifleT = SNIPER.reload * (1 + 0.3 * this.worn('arms'));
     return true;
   }
@@ -4304,6 +4461,10 @@ class Fighter {
     this.fortifyT = Math.max(0, this.fortifyT - dt);
     this.flash = Math.max(0, this.flash - dt);
     for (let i = 0; i < 3; i++) this.wcd[i] = Math.max(0, this.wcd[i] - dt);
+    this.catchCd = Math.max(0, this.catchCd - dt); this.counterCd = Math.max(0, this.counterCd - dt);
+    if (this.staticN > 0 && (this.staticT -= dt) <= 0) this.staticN = 0;
+    if (this.downT > 0) { this.downT -= dt; if (this.state !== 'ko') { this.state = 'stun'; this.stunDur = Math.max(this.stunDur, this.t + 0.05); } }
+    if (this.grab && this.state !== 'grab') game.endGrab(this, false);
     if (this.rifleT > 0 && (this.rifleT -= dt) <= 0) { this.rifleT = 0; SFX.reload(this === game.p1 ? 0.5 : 0.5 * game.vol(this.pos)); if (this === game.p1) game.popAt(this, 'LOADED', 'note', 0.5); }
     // cannons cool once they've been quiet a moment; an overheated pair vents faster but stays locked until fully cool
     this.heatT = Math.max(0, this.heatT - dt);
@@ -4396,6 +4557,8 @@ class Fighter {
       case 'weapon': {
         const W = this.wpn;
         speedMul = 1; turnRate = W.kind === 'beam' || W.kind === 'cone' ? 4.5 : W.kind === 'proj' ? 10 : 14; // beams still sweep slowly; shots and blades track
+        // Pack a Punch: holding both arm buttons keeps the fist pulled back and charges a bigger punch (up to 1 second)
+        if (W.fist === 'piston' && W.side === undefined && inp && inp.holdBoth && this.t >= W.w * 0.85 && this.t < W.w && this.pChg < 1) { this.pChg = Math.min(1, this.pChg + dt / 0.9); this.t = W.w * 0.85; if (this === game.p1 && this.pChg >= 1 && !this._pcFull) { this._pcFull = true; game.popAt(this, 'FULL CHARGE', 'crit', 0.6); } } else this._pcFull = false;
         game.weaponStep(this, opp, dt);
         if (W.side !== undefined && !W.both && this.state === 'weapon' && this.buffer) {
           // one arm's weapon works like a punch: the other button in the wind-up upgrades to both arms, a press during the follow-through chains the next
@@ -4414,7 +4577,8 @@ class Fighter {
         this.invuln = this.t < 0.22;
         if (this.t >= 0.3) { this.state = 'idle'; this.invuln = false; }
         break;
-      case 'stun': turnRate = 0; if (this.t >= this.stunDur) this.state = 'idle'; break;
+      case 'stun': turnRate = 0; if (this.t >= this.stunDur && !this.grabbedBy && !(this.downT > 0)) this.state = 'idle'; break;
+      case 'grab': steer = false; turnRate = 6; game.grabStep(this, opp, dt); break;
       case 'special': this.updateSpecial(dt, opp, dist, fwd, game); if (this.special.id === 'blink') steer = false; break;
       case 'ko': case 'victory': turnRate = this.state === 'victory' ? 3 : 0; break;
     }
@@ -4450,6 +4614,7 @@ class Fighter {
     }
   }
   visuals(dt, time) {
+    { const r = this.rig.root, want = this.downT > 0 ? -1.25 : 0; if (r.rotation.x || want) { r.rotation.order = 'YXZ'; r.rotation.x += (want - r.rotation.x) * Math.min(1, dt * (want ? 9 : 5)); if (Math.abs(r.rotation.x) < 0.002 && !want) r.rotation.x = 0; } }
     animateRig(this.rig, this, dt, time);
     const r = this.rig;
     r.root.updateMatrixWorld();
@@ -4705,7 +4870,7 @@ const Input = {
     const slotW = slot => { const ids = ws.map((W, i) => W.slot === slot ? i : -1).filter(i => i >= 0); return ids.length ? (ids.find(i => !(cd[i] > 0)) ?? ids[0]) + 1 : 0; };
     const pw = (p.has(PAD.head) ? [slotW('head')] : []).concat(p.has(PAD.chest) ? [slotW('chest')] : []);
     return {
-      holdL: hl, holdR: hr && !ha, holdAlt: ha && !hr,
+      holdL: hl, holdR: hr && !ha, holdAlt: ha && !hr, holdBoth: ((hl || ha) && hr) || (hl && ha),
       mx, mz,
       heavy: both, charged, left: pl && !both && !charged, right: pr && !both && !charged, light: pa && !both && !charged,
       kick: p.has(k.kick) || p.has('t-kick') || p.has(PAD.kick),
@@ -5241,6 +5406,12 @@ const Battle = {
     if (def.state === 'ko' || this.phase !== 'fight') return;
     if (def.invuln) { this.popAt(def, 'DODGE', 'note'); return; }
     if (this.shielded(def)) return;
+    // tentacles: blocking, they catch a swinging arm and turn it into a choke and throw that can't be escaped
+    if ((!o.weapon || o.melee) && !o.quiet && def.state === 'block' && def.counterCd <= 0 && def.armW && def.armW.some(W => W.id === 'tentacles') && this.facing(def, att) > 0.2 && att.state !== 'grab') {
+      def.counterCd = 5; const G = tierW(WEAPON.tentacles, def.tier.arms).grab;
+      this.popAt(def, 'COUNTER', 'crit', 0.9); this.startGrab(def, att, Object.assign({}, G, { dur: G.dur * 0.8, throwMult: G.throwMult * 1.3 }), 'tentacles'); if (def.grab) def.grab.counter = true;
+      return;
+    }
     // weapons hit for a fixed amount so they don't stack on top of a heavy middle's power
     let dmg = (o.weapon ? 10 * (o.wMul || att.stats.wDmg || 1) : att.stats.power) * o.mult * (att.fortifyT > 0 ? 1.2 : 1);
     const hg = att.pos.y - def.pos.y > 0.5; if (hg) dmg *= 1.15;
@@ -5388,7 +5559,8 @@ const Battle = {
       this.zapFx(f, opp, W, hit, blk); this.sfx('special');
       if (hit && !opp.invuln && !this.shielded(opp)) this.applyHit(f, opp, { wid: W.id, weapon: true, mult: W.mult, kb: W.kb, stun: W.stun, stop: 0.08, heavy: true });
     } else if (W.kind === 'melee') {
-      if (d <= f.stats.reach + W.reach + opp.radius && this.facing(f, opp) >= W.arc) this.applyHit(f, opp, { wid: W.id, weapon: true, mult: W.mult, kb: W.kb, stun: W.stun, stop: 0.09, heavy: true });
+      if (W.fist) this.fistHit(f, opp, W, d);
+      else if (d <= f.stats.reach + W.reach + opp.radius && this.facing(f, opp) >= W.arc) this.applyHit(f, opp, { wid: W.id, weapon: true, mult: W.mult, kb: W.kb, stun: W.stun, stop: 0.09, heavy: true });
       else this.sfx('whoosh');
     } else if (W.kind === 'shield') { f.abOn = true; f.wShieldT = f.abFuel; fitToPose(f.rig); f.bubFitT = 0.25; this.sfx('special'); }
     else if (W.kind === 'jet') {
@@ -5468,6 +5640,7 @@ const Battle = {
     for (let i = this.projs.length - 1; i >= 0; i--) {
       const P = this.projs[i], T = P.target, W = P.W;
       if (W.proj === 'slug') { this.slugStep(i, dt); continue; }
+      if (T.armW && this.tentCatch(T, P)) { this.killProj(i); continue; }
       P.life -= dt;
       if (P.drift) P.vel.addScaledVector(P.drift, dt);
       if (W.homing && T.state !== 'ko') { const want = aimPt(T).sub(P.pos).normalize().multiplyScalar(W.speed); P.vel.lerp(want, 1 - Math.exp(-W.homing * dt)); }
@@ -5489,6 +5662,67 @@ const Battle = {
       }
       if (P.life <= 0 || P.pos.y < 0 || !World.inBounds(P.pos.x, P.pos.z, -1) || (World.arena.roof && P.pos.y > World.arena.roof)) { if (P.pos.y < 0.1) this.burst(P.pos, W.color, 5, 3); else if (W.proj === 'shell' && P.life > 0) { this.burst(P.pos, W.color, 9, 4); this.flash(P.pos, W.color, 0.6); } this.killProj(i); }
     }
+  },
+  // fist weapons land here once their swing reaches the active frame
+  fistHit(f, opp, W, d) {
+    const inReach = d <= f.stats.reach + W.reach + opp.radius && this.facing(f, opp) >= W.arc && Math.abs(opp.pos.y - f.pos.y) < 1.2;
+    if (!inReach || opp.state === 'ko' || opp.invuln || this.shielded(opp)) { this.sfx('whoosh'); if (W.fist === 'flail') SFX.play('clash', 0.12, 0.6); return; }
+    const o = { wid: W.id, weapon: true, melee: true, mult: W.mult, kb: W.kb, stun: W.stun, stop: 0.09, heavy: true, color: W.color };
+    if (W.fist === 'piston') { const c = f.pChg || 0; o.mult *= 1 + 0.9 * c; o.kb *= 1 + 0.6 * c; o.stop = 0.12; o.guardBreak = c > 0.5; this.shake = Math.max(this.shake, 0.3 + 0.4 * c); f.pChg = 0; }
+    if (W.fist === 'flail') { o.guardBreak = W.side === undefined; o.zone = Math.random() < 0.3 ? 'head' : 'body'; }
+    if (W.grab && opp.state !== 'ko') { this.startGrab(f, opp, W.grab, W.id); return; }
+    this.applyHit(f, opp, o);
+    if (W.fist === 'static' && opp.state !== 'ko') {
+      opp.staticN = (opp.staticN || 0) + (W.charge || 1); opp.staticT = 3;
+      this.burst(aimPt(opp), 0x5cc8ff, 4 + opp.staticN * 2, 4);
+      if (opp.staticN >= 3) {
+        // the third charge discharges: an unblockable shock that stuns
+        opp.staticN = 0; const D = TIER.dmg[W.tier ?? 1];
+        this.applyHit(f, opp, { wid: W.id, weapon: true, melee: true, mult: 0.9 * D, kb: 2, stun: 0.6 + 0.3 * D, unblockable: true, stop: 0.1, heavy: true, zone: 'body', color: 0x5cc8ff });
+        this.flash(aimPt(opp), 0x5cc8ff, 2.4); this.burst(aimPt(opp), 0x9fe8ff, 22, 7); this.popAt(opp, 'SHOCKED', 'crit', 0.8); this.sfx('special');
+      }
+    }
+  },
+  // grabs (claws, tentacles, the tentacle counter): the target is held in front, squeezed for a moment, then thrown
+  startGrab(f, opp, G, wid) {
+    if (opp.grabbedBy || opp.state === 'ko') return;
+    if (opp.grab) this.endGrab(opp, false);
+    f.state = 'grab'; f.t = 0; f.buffer = null; f.grab = { opp, G, wid, t: 0, tick: 0.15 };
+    opp.grabbedBy = f; opp.state = 'stun'; opp.t = 0; opp.stunDur = G.dur + 0.5; opp.buffer = null; opp.invuln = false; opp.knock.set(0, 0, 0); opp.moveVel.set(0, 0, 0);
+    if (opp.abOn && opp.ability && opp.ability.kind === 'jet') opp.abilityOff(false);
+    this.popAt(opp, 'GRABBED', 'note', 0.8); this.sfx('block'); this.burst(aimPt(opp), 0xffffff, 10, 4);
+    if (f === this.p1 || opp === this.p1) Input.rumble(0.6, 0.6, 160);
+  },
+  grabStep(f, opp, dt) {
+    const g = f.grab; if (!g) { f.state = 'idle'; return; }
+    const T = g.opp, G = g.G; g.t += dt;
+    if (T.state === 'ko' || this.phase !== 'fight' && this.phase !== 'ko') return this.endGrab(f, false);
+    const fw = new V3(Math.sin(f.yaw), 0, Math.cos(f.yaw)), gap = f.radius + T.radius + 0.05;
+    const k = 1 - Math.exp(-14 * dt); T.pos.x += (f.pos.x + fw.x * gap - T.pos.x) * k; T.pos.z += (f.pos.z + fw.z * gap - T.pos.z) * k;
+    T.pos.y = f.pos.y + (G.lift || 0.5) * Math.min(1, g.t * 4); T.vy = 0; T.knock.set(0, 0, 0); T.moveVel.set(0, 0, 0); T.state = 'stun'; T.t = 0; T.stunDur = 0.5;
+    if ((g.tick -= dt) <= 0) { g.tick += 0.25; this.applyHit(f, T, { wid: g.wid, weapon: true, melee: true, mult: G.dps * 0.25, kb: 0, stun: 0, unblockable: true, quiet: true, energy: 0.3, stop: 0, zone: g.counter ? 'head' : 'body' }); }
+    if (g.t >= G.dur) this.endGrab(f, true);
+  },
+  endGrab(f, toss) {
+    const g = f.grab; if (!g) return; const T = g.opp, G = g.G;
+    f.grab = null; T.grabbedBy = null; if (f.state === 'grab') { f.state = 'idle'; f.t = 0; }
+    if (!toss || T.state === 'ko') { T.stunDur = Math.min(T.stunDur, 0.2); return; }
+    T.stunDur = 0.1; T.vy = 6; T.air = true; T.pos.y += 0.05;
+    this.applyHit(f, T, { wid: g.wid, weapon: true, melee: true, mult: G.throwMult, kb: G.throwKb, stun: 0.6, unblockable: true, heavy: true, stop: 0.12, zone: 'body', color: 0xffffff });
+    T.downT = 0.7; this.shake = Math.max(this.shake, 0.5); this.popAt(T, 'THROWN', 'crit', 0.8);
+  },
+  // tentacles snatch slower shots out of the air and crush them, if they are strong enough for that shot
+  tentCatch(T, P) {
+    if (!T.armW || T.catchCd > 0 || T.state === 'ko' || T.state === 'stun' || T.state === 'grab' || !T.armW.some(W => W.id === 'tentacles')) return false;
+    const W = P.W; if (!['shell', 'rocket', 'frost', 'hook'].includes(W.proj)) return false;
+    const reach = T.radius + 0.7 * TIER.size[T.tier.arms], d = Math.hypot(P.pos.x - T.pos.x, P.pos.z - T.pos.z);
+    if (d > reach || P.pos.y < T.pos.y || P.pos.y > T.pos.y + T.rig.height + 0.6 || this.facing(T, P.owner) < 0.2) return false;
+    const weight = W.proj === 'shell' ? (W.side === undefined ? 2 : 1) * (P.owner.stats.cannonDmg || 1) : W.proj === 'rocket' ? 0.8 : 1;
+    const cap = tierW(WEAPON.tentacles, T.tier.arms).catchCap;
+    if (weight > cap) { if (T === this.p1 && !(T._capT > this.arenaT)) { T._capT = (this.arenaT || 0) + 1; this.popAt(T, 'TOO HEAVY TO CATCH', 'note', 0.6); } return false; }
+    T.catchCd = [0.7, 1.0, 1.5][T.tier.arms];
+    this.burst(P.pos, W.color, 12, 4); this.flash(P.pos, 0xb488ff, 0.7); this.popAt(T, 'CAUGHT', 'note', 0.6); SFX.play('clash', 0.3 * this.vol(P.pos), 1.2);
+    return true;
   },
   // a rifle round travels about 2 m a frame, so it is checked every 25 cm along the way against cover, the target and the floor
   slugStep(i, dt) {
