@@ -447,6 +447,7 @@ kbd { font-family: var(--f-body); font-weight: 700; font-size: 12px; color: var(
 .scope .sc-load::after { content: ''; position: absolute; inset: 0; border-radius: 2px; background: #ffd27a; transform-origin: left; transform: scaleX(calc(1 - var(--k, 0))); }
 .scope .sc-load.on { opacity: 1; }
 #battleCanvas.scoped { cursor: none; }
+.pad-focus { outline: 3px solid #ffb547 !important; outline-offset: 3px; box-shadow: 0 0 0 6px #ffb54733 !important; }
 .reticle { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; z-index: 3; }
 .reticle i { position: absolute; inset: 0; border: 2px solid #ffe14d; border-radius: 50%; box-shadow: 0 0 0 1px #000a, inset 0 0 0 1px #000a; transition: transform 0.1s, border-color 0.1s; }
 .reticle i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #ffe14d; }
@@ -5993,11 +5994,77 @@ const Battle = {
   },
 };
 
+/* ======================= CONTROLLER MENUS ======================= */
+// menus with a PS5 / standard controller: D-pad or left stick moves between buttons, Cross presses, Circle goes back,
+// L1 / R1 flip through arenas (or Your build / Opponent in the builder), the right stick scrolls long pages
+const PadNav = {
+  prev: [], held: 0, rep: 0, cur: null,
+  layer() {
+    const vis = el => el && !el.hidden && el.getClientRects().length;
+    if (vis($('overlay'))) return $('overlay');
+    if (Battle.active) return null;
+    return ['arenas', 'settings', 'career', 'multi', 'menu', 'home', 'builder'].map($).find(vis) || null;
+  },
+  items(L) { return [...L.querySelectorAll('button, [tabindex="0"], a[href]')].filter(b => !b.disabled && b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden' && !b.closest('[hidden]')); },
+  mark(b) {
+    if (this.cur && this.cur !== b) this.cur.classList.remove('pad-focus');
+    this.cur = b; if (!b) return;
+    b.classList.add('pad-focus'); try { b.focus({ preventScroll: true }); } catch (e) {} b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  },
+  // the nearest button in that direction, favouring ones straight ahead over ones off to the side
+  move(L, dx, dy) {
+    const all = this.items(L); if (!all.length) return;
+    if (!this.cur || !all.includes(this.cur)) return this.mark(L.querySelector('.btn-go:not([disabled]), .menu-btn.go') && all.includes(L.querySelector('.btn-go:not([disabled]), .menu-btn.go')) ? L.querySelector('.btn-go:not([disabled]), .menu-btn.go') : all[0]);
+    const r = this.cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let best = null, bs = 1e9;
+    for (const b of all) {
+      if (b === this.cur) continue;
+      const q = b.getBoundingClientRect(), x = q.left + q.width / 2 - cx, y = q.top + q.height / 2 - cy;
+      const along = x * dx + y * dy, side = Math.abs(x * dy - y * dx);
+      // overlapping rows / columns count as straight ahead
+      const edge = dx ? (dx > 0 ? q.left - r.right : r.left - q.right) : (dy > 0 ? q.top - r.bottom : r.top - q.bottom);
+      if (along <= 4 || edge < -Math.min(r.width, r.height) * 0.5) continue;
+      const lap = dx ? Math.max(0, Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top)) : Math.max(0, Math.min(q.right, r.right) - Math.max(q.left, r.left));
+      const sc = Math.max(0, edge) + side * (lap > 0 ? 0.3 : 2.2);
+      if (sc < bs) { bs = sc; best = b; }
+    }
+    if (best) { this.mark(best); SFX.init(); SFX.click && SFX.click(); }
+  },
+  press(b) { if (!b) return; SFX.init(); b.click(); Input.clearPressed(); setTimeout(() => { if (this.cur && !this.cur.getClientRects().length) this.mark(null); }, 0); },
+  back(L) {
+    if (L.id === 'overlay') { if (Battle.paused) { Battle.togglePause(); Input.clearPressed(); } return; }
+    const vis = sel => { const b = L.querySelector(sel); return b && b.getClientRects().length ? b : null; };
+    const b = vis('#secBack') || vis('#bMenu') || vis('#arBack') || vis('[data-menu]');
+    if (b) this.press(b);
+  },
+  step(dt) {
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [], g = pads.find(q => q.mapping === 'standard') || pads[0];
+    if (!g) return;
+    const on = g.buttons.map(b => b.pressed || b.value > 0.5), was = this.prev, hit = i => on[i] && !was[i]; this.prev = on;
+    const L = this.layer(); if (!L) { this.mark(null); this.lastL = null; return; }
+    if (on.some(Boolean) || Math.abs(g.axes[0] || 0) > 0.55 || Math.abs(g.axes[1] || 0) > 0.55) this.used = true;
+    // a new screen: once the controller is in use, start on its main button (the first part on the build page)
+    if (L !== this.lastL) { this.lastL = L; this.mark(null); if (this.used && L.id !== 'home') { const all = this.items(L), d = L.querySelector('#weights button, .btn-go:not([disabled]), .menu-btn.go'); this.mark(all.includes(d) ? d : all[0] || null); } }
+    if (this.cur && !this.cur.isConnected) { const id = this.cur.id; this.mark(null); if (id && $(id)) this.mark($(id)); }
+    const ax = g.axes, sx = Math.abs(ax[0] || 0) > 0.55 ? Math.sign(ax[0]) : 0, sy = Math.abs(ax[1] || 0) > 0.55 ? Math.sign(ax[1]) : 0;
+    const dx = on[15] ? 1 : on[14] ? -1 : sx, dy = on[13] ? 1 : on[12] ? -1 : (dx ? 0 : sy);
+    if (dx || dy) { const k = dx * 3 + dy; if (k !== this.held) { this.held = k; this.rep = 0.38; this.move(L, dx, dy); } else if ((this.rep -= dt) <= 0) { this.rep = 0.12; this.move(L, dx, dy); } }
+    else this.held = 0;
+    const ry = ax[3] || 0; if (Math.abs(ry) > 0.2) { const sc = L.classList.contains('page') || L.id === 'arenas' ? L : (this.cur && this.cur.closest('.sec-body, .card')) || document.scrollingElement; sc.scrollTop += ry * dt * 900; }
+    if (hit(0)) { if (L.id === 'home') this.press($('beginBtn')); else if (this.cur && this.items(L).includes(this.cur)) this.press(this.cur); else this.move(L, 0, 1); }
+    if (hit(1)) this.back(L);
+    if (hit(4) || hit(5)) { const d = hit(5) ? 1 : -1;
+      if (L.id === 'arenas') { stepArena(d); SFX.init(); SFX.click && SFX.click(); }
+      else if (L.id === 'builder') { const b = L.querySelector(`#who button[data-w="${d > 0 ? 'opp' : 'me'}"]`); if (b) this.press(b); } }
+  },
+};
+addEventListener('mousemove', () => { if (PadNav.cur) PadNav.mark(null); });
 /* ======================= LOOP ======================= */
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const time = now / 1000;
+  try { PadNav.step(dt); } catch (e) {}
   if (Battle.active) Battle.frame(dt, time); else Preview.frame(dt, time);
   requestAnimationFrame(loop);
 }
